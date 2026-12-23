@@ -75,8 +75,8 @@ export function MixPdfShell({ t = en }: Props) {
       onMixPdfProgress: (processed, total) => {
         setProgress({
           message: isTrRef.current
-            ? `Sayfalar harmanlanıyor: ${processed} / ${total}...`
-            : `Mixing pages: ${processed} of ${total}...`,
+            ? `Sayfalar birleştiriliyor: ${processed} / ${total}...`
+            : `Combining pages: ${processed} of ${total}...`,
           percentage: total > 0 ? (processed / total) * 100 : 50,
         });
       },
@@ -89,7 +89,7 @@ export function MixPdfShell({ t = en }: Props) {
           });
           setPhase('done');
         } else {
-          setErrorMsg(isTrRef.current ? 'Harmanlama işlemi tamamlanamadı.' : 'Failed to mix PDF documents.');
+          setErrorMsg(isTrRef.current ? "PDF'ler birleştirilemedi." : 'Failed to mix PDF documents.');
           setPhase('options');
         }
         setIsProcessing(false);
@@ -100,7 +100,7 @@ export function MixPdfShell({ t = en }: Props) {
           message:
             message ||
             (isTrRef.current
-              ? 'Harmanlama işlemi başarısız oldu. İki PDF dosyasının da bozuk olmadığını kontrol edip tekrar deneyin.'
+              ? 'Birleştirme başarısız oldu. İki dosyanın da sağlam olduğundan emin olup tekrar deneyin.'
               : 'PDF interleaving failed. Check that both PDFs are readable and try again.'),
         });
         setIsProcessing(false);
@@ -359,13 +359,13 @@ export function MixPdfShell({ t = en }: Props) {
                     </div>
                     <div className="flex flex-1 flex-col overflow-hidden min-w-0">
                       <span className="self-start text-[11px] font-medium px-1.5 py-0.5 rounded-xs bg-buff text-ink">
-                        1. {isTr ? 'Belge (Ön / Tek)' : 'Doc (Odd / Front)'}
+                        {isTr ? '1. PDF (Başlangıç)' : '1st PDF (Start)'}
                       </span>
                       <span className="truncate text-xs font-semibold text-ink mt-0.5" title={doc1.file.name}>
                         {doc1.file.name}
                       </span>
                       <span className="text-[11px] text-ink-muted">
-                        {doc1.pageCount} {isTr ? 'Sayfa' : 'Pages'}
+                        {doc1.pageCount} {isTr ? 'sayfa' : 'pages'}
                       </span>
                     </div>
                   </div>
@@ -375,8 +375,8 @@ export function MixPdfShell({ t = en }: Props) {
                     type="button"
                     onClick={removeDoc1}
                     className="btn-motion inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm hover:bg-buff/50 text-ink-muted hover:text-danger transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal sm:h-8 sm:w-8"
-                    title={isTr ? 'Belgeyi Kaldır' : 'Remove File'}
-                    aria-label={isTr ? '1. belgeyi kaldır' : 'Remove first PDF'}
+                    title={isTr ? 'Bu dosyayı kaldır' : 'Remove file'}
+                    aria-label={isTr ? '1. PDF dosyasını kaldır' : 'Remove first PDF'}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -412,10 +412,10 @@ export function MixPdfShell({ t = en }: Props) {
                     <Plus className="h-4 w-4 text-seal shrink-0" />
                     <div className="flex flex-col text-left">
                       <span className="text-xs font-semibold text-ink">
-                        1. {isTr ? 'PDF Belgesini Ekleyin' : 'Add 1st PDF Document'}
+                        {isTr ? "1. PDF'i seç" : 'Add 1st PDF'}
                       </span>
                       <span className="text-[11px] text-ink-muted">
-                        {isTr ? 'Ön yüz / tek sayfalar · PDF seçin' : 'Odd / front pages · Select PDF'}
+                        {isTr ? 'İlk sayfanın olduğu dosya' : 'File with the first page'}
                       </span>
                     </div>
                   </button>
@@ -429,7 +429,8 @@ export function MixPdfShell({ t = en }: Props) {
                   disabled={!bothDocsReady}
                   onClick={swapDocs}
                   className="btn-motion group flex h-11 w-11 items-center justify-center rounded-sm border border-hairline bg-surface hover:border-seal hover:bg-buff/40 text-ink disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal sm:h-8 sm:w-8"
-                  title={isTr ? 'Belgelerin Sırasını Değiştir (1 ↔ 2)' : 'Swap Document Order (1 ↔ 2)'}
+                  title={isTr ? "1. ve 2. PDF'in yerini değiştir" : 'Swap 1st and 2nd PDF'}
+                  aria-label={isTr ? "1. ve 2. PDF'in yerini değiştir" : 'Swap 1st and 2nd PDF'}
                 >
                   <ArrowRightLeft className="h-3.5 w-3.5 transition-transform group-hover:rotate-180 duration-300" />
                 </button>
@@ -448,13 +449,13 @@ export function MixPdfShell({ t = en }: Props) {
                     </div>
                     <div className="flex flex-1 flex-col overflow-hidden min-w-0">
                       <span className="self-start text-[11px] font-medium px-1.5 py-0.5 rounded-xs bg-seal/10 text-seal">
-                        2. {isTr ? 'Belge (Arka / Çift)' : 'Doc (Even / Back)'}
+                        {isTr ? '2. PDF (Araya giren)' : '2nd PDF (Interleaved)'}
                       </span>
                       <span className="truncate text-xs font-semibold text-ink mt-0.5" title={doc2.file.name}>
                         {doc2.file.name}
                       </span>
                       <span className="text-[11px] text-ink-muted">
-                        {doc2.pageCount} {isTr ? 'Sayfa' : 'Pages'}
+                        {doc2.pageCount} {isTr ? 'sayfa' : 'pages'}
                       </span>
                     </div>
                   </div>
@@ -464,8 +465,8 @@ export function MixPdfShell({ t = en }: Props) {
                     type="button"
                     onClick={removeDoc2}
                     className="btn-motion inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm hover:bg-buff/50 text-ink-muted hover:text-danger transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal sm:h-8 sm:w-8"
-                    title={isTr ? 'Belgeyi Kaldır' : 'Remove File'}
-                    aria-label={isTr ? '2. belgeyi kaldır' : 'Remove second PDF'}
+                    title={isTr ? 'Bu dosyayı kaldır' : 'Remove file'}
+                    aria-label={isTr ? '2. PDF dosyasını kaldır' : 'Remove second PDF'}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -501,10 +502,10 @@ export function MixPdfShell({ t = en }: Props) {
                     <Plus className="h-4 w-4 text-seal shrink-0" />
                     <div className="flex flex-col text-left">
                       <span className="text-xs font-semibold text-ink">
-                        2. {isTr ? 'PDF Belgesini Ekleyin' : 'Add 2nd PDF Document'}
+                        {isTr ? "2. PDF'i seç" : 'Add 2nd PDF'}
                       </span>
                       <span className="text-[11px] text-ink-muted">
-                        {isTr ? 'Arka yüz / çift sayfalar · PDF seçin' : 'Even / back pages · Select PDF'}
+                        {isTr ? 'Araya eklenecek dosya' : 'File to weave between pages'}
                       </span>
                     </div>
                   </button>
@@ -516,26 +517,26 @@ export function MixPdfShell({ t = en }: Props) {
             <div className="flex w-full min-w-0 flex-col gap-3 rounded-sm border border-hairline bg-canvas/40 p-3">
               <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-seal" />
-                <span>{isTr ? 'Harmanlama kuralları' : 'Interleave rules & settings'}</span>
+                <span>{isTr ? 'Birleştirme ayarları' : 'Combine settings'}</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* Pattern Selector */}
                 <div className="flex flex-col gap-1.5">
                   <span className="text-xs font-medium text-ink">
-                    {isTr ? 'Sayfa Alma Deseni:' : 'Interleave Pattern:'}
+                    {isTr ? 'Sayfalar nasıl eklensin?' : 'Page pattern:'}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                     {[
-                      { id: '1-1', label: '1 - 1', desc: isTr ? 'Birebir Tek-Çift' : '1 from each' },
-                      { id: '2-2', label: '2 - 2', desc: isTr ? 'İkişerli Sayfalar' : '2 from each' },
-                      { id: '1-2', label: '1 - 2', desc: isTr ? '1 Ön, 2 Arka' : '1 odd, 2 even' },
+                      { id: '1-1', label: '1 - 1', desc: isTr ? 'Birer sayfa sırayla' : '1 from each' },
+                      { id: '2-2', label: '2 - 2', desc: isTr ? 'İkişer sayfa sırayla' : '2 from each' },
+                      { id: '1-2', label: '1 - 2', desc: isTr ? "1. PDF'ten 1, 2.'den 2" : '1st: 1, 2nd: 2' },
                     ].map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => setPattern(p.id as InterleavePattern)}
-                        className={`btn-motion flex min-h-11 flex-col items-center justify-center rounded-sm border p-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal ${
+                        className={`btn-motion flex min-h-11 flex-col items-center justify-center rounded-sm border px-1.5 py-2 text-center leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal ${
                           pattern === p.id
                             ? 'border-seal bg-buff/60 text-ink font-semibold'
                             : 'border-hairline bg-surface hover:border-seal text-ink'
@@ -551,28 +552,8 @@ export function MixPdfShell({ t = en }: Props) {
                 {/* Reverse Scan Options */}
                 <div className="flex flex-col gap-1.5 justify-center">
                   <span className="text-xs font-medium text-ink">
-                    {isTr ? 'Ters Tarama Düzeltmeleri:' : 'Scanner Reversal Fixes:'}
+                    {isTr ? 'Sayfa sırasını ters çevir:' : 'Reverse page order:'}
                   </span>
-
-                  <label
-                    className={`flex min-h-11 items-center gap-2 cursor-pointer text-xs font-medium select-none p-2 rounded-sm border transition-colors ${
-                      reverseDoc2
-                        ? 'border-seal bg-buff/50 text-ink'
-                        : 'border-hairline bg-surface text-ink hover:border-seal'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={reverseDoc2}
-                      onChange={(e) => setReverseDoc2(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded-xs border-hairline accent-seal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal"
-                    />
-                    <span>
-                      {isTr
-                        ? '2. Belgeyi Tersten Sırala (Ters Taranmış Arka Sayfalar)'
-                        : 'Reverse 2nd Document (Back-to-front scans)'}
-                    </span>
-                  </label>
 
                   <label
                     className={`flex min-h-11 items-center gap-2 cursor-pointer text-xs font-medium select-none p-2 rounded-sm border transition-colors ${
@@ -589,8 +570,28 @@ export function MixPdfShell({ t = en }: Props) {
                     />
                     <span>
                       {isTr
-                        ? '1. Belgeyi Tersten Sırala'
-                        : 'Reverse 1st Document'}
+                        ? "1. PDF'i sondan başa al"
+                        : 'Reverse 1st PDF (last page first)'}
+                    </span>
+                  </label>
+
+                  <label
+                    className={`flex min-h-11 items-center gap-2 cursor-pointer text-xs font-medium select-none p-2 rounded-sm border transition-colors ${
+                      reverseDoc2
+                        ? 'border-seal bg-buff/50 text-ink'
+                        : 'border-hairline bg-surface text-ink hover:border-seal'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={reverseDoc2}
+                      onChange={(e) => setReverseDoc2(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded-xs border-hairline accent-seal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal"
+                    />
+                    <span>
+                      {isTr
+                        ? "2. PDF'i sondan başa al (arka yüzler tersse)"
+                        : 'Reverse 2nd PDF (back-to-front scans)'}
                     </span>
                   </label>
                 </div>
@@ -600,14 +601,16 @@ export function MixPdfShell({ t = en }: Props) {
               <div className="flex flex-col gap-1.5 pt-2.5 border-t border-hairline">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <span className="text-[11px] font-medium text-ink-muted">
-                    {isTr ? 'Oluşacak Sayfa Sıralaması Önizlemesi:' : 'Resulting Page Order Sequence:'}
+                    {isTr ? 'Çıktı sırası önizlemesi:' : 'Output order preview:'}
                   </span>
                   <span className="text-[11px] text-ink-muted">
                     {bothDocsReady
-                      ? `${totalPages} ${isTr ? 'Toplam Sayfa' : 'Total Pages'}`
+                      ? isTr
+                        ? `Toplam ${totalPages} sayfa`
+                        : `${totalPages} pages total`
                       : isTr
-                      ? '2. PDF Bekleniyor...'
-                      : 'Awaiting 2nd PDF...'}
+                      ? "2. PDF bekleniyor..."
+                      : 'Waiting for 2nd PDF...'}
                   </span>
                 </div>
 
@@ -615,6 +618,7 @@ export function MixPdfShell({ t = en }: Props) {
                   {sampleSeq.map((label, idx) => {
                     const isA = label.endsWith('A');
                     const isMissing = label.startsWith('?');
+                    const pageNum = label.replace(/[AB]/g, '');
                     return (
                       <div key={idx} className="flex items-center gap-1 shrink-0">
                         <span
@@ -626,9 +630,13 @@ export function MixPdfShell({ t = en }: Props) {
                               : 'bg-seal/10 text-seal border border-seal/30'
                           }`}
                         >
-                          {label
-                            .replace('A', ` (${isTr ? 'Ön' : 'Odd'})`)
-                            .replace('B', ` (${isTr ? 'Arka' : 'Even'})`)}
+                          {isMissing
+                            ? isA
+                              ? isTr ? '1. PDF' : 'PDF 1'
+                              : isTr ? '2. PDF' : 'PDF 2'
+                            : isA
+                            ? isTr ? `1. PDF s.${pageNum}` : `PDF 1 p.${pageNum}`
+                            : isTr ? `2. PDF s.${pageNum}` : `PDF 2 p.${pageNum}`}
                         </span>
                         {idx < sampleSeq.length - 1 && (
                           <ArrowRight className="h-3 w-3 text-ink-muted shrink-0" />
@@ -663,11 +671,11 @@ export function MixPdfShell({ t = en }: Props) {
               <span>
                 {bothDocsReady
                   ? isTr
-                    ? `PDF'leri Karıştır (${totalPages} Sayfa)`
-                    : `Mix PDFs (${totalPages} Pages)`
+                    ? `Birleştir ve İndir (${totalPages} sayfa)`
+                    : `Combine & Download (${totalPages} pages)`
                   : isTr
-                  ? 'Lütfen 2. PDF Belgesini Ekleyin'
-                  : 'Please Add 2nd PDF Document'}
+                  ? "Devam etmek için 2. PDF'i ekle"
+                  : 'Add 2nd PDF to continue'}
               </span>
             </button>
           </div>
@@ -678,7 +686,7 @@ export function MixPdfShell({ t = en }: Props) {
       {phase === 'processing' && (
         <ProgressPanel
           cancelling={cancelling}
-          label={progress?.message || (isTr ? 'Sayfalar harmanlanıyor...' : 'Mixing pages...')}
+          label={progress?.message || (isTr ? 'Sayfalar birleştiriliyor...' : 'Combining pages...')}
           progressPercent={progress?.percentage || 0}
           cancelLabel={t.cancel || (isTr ? 'İptal' : 'Cancel')}
           cancellingLabel={isTr ? 'İptal ediliyor...' : 'Cancelling...'}
@@ -693,8 +701,8 @@ export function MixPdfShell({ t = en }: Props) {
           customHeadline={
             output
               ? isTr
-                ? `2 belge toplam ${output.totalPages} sayfa olarak başarıyla harmanlandı!`
-                : `2 documents successfully mixed into ${output.totalPages} sequential pages!`
+                ? `2 PDF birleştirildi — toplam ${output.totalPages} sayfa hazır!`
+                : `2 PDFs combined — ${output.totalPages} pages ready!`
               : null
           }
           t={t}

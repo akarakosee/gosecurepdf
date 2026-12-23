@@ -2042,13 +2042,13 @@ export const mixpdfCopy: Record<"en" | "tr", ToolCopy> = {
     howItWorks: "Nasıl çalışır?",
     faqTitle: "Sık Sorulan Sorular",
     steps: [
-      { name: "İki PDF'i ekleyin", text: "İlk sayfanın bulunduğu PDF'i önce, diğer sayfaları içeren dosyayı ikinci sırada ekleyin." },
-      { name: "Sayfa düzenini seçin", text: "Her PDF'ten sırayla kaç sayfa alınacağını seçin. Gerekirse birinin sırasını ters çevirin." },
-      { name: "Sayfa çiftlerini inceleyin", text: "PDF'i açın ve her yaprağın ön ve arka yüzlerinin art arda geldiğini kontrol edin." },
+      { name: "İki PDF'i ekleyin", text: "İlk sayfanın bulunduğu dosyayı 1. sıraya, araya eklenecek dosyayı 2. sıraya ekleyin." },
+      { name: "Sıralamayı seçin", text: "Her PDF'ten kaçar sayfa alınacağını seçin. Arka yüzler ters tarandıysa o PDF'i sondan başa çevirin." },
+      { name: "Önizlemeyi kontrol edin", text: "Alttaki çıktı sırasına bakın; uygunsa birleştirip indirin." },
     ],
     faq: [
       { q: "Önce hangi dosyayı eklemeliyim?", a: "İlk sayfanın bulunduğu dosyayla başlayın. Arka yüzleri sondan başa taradıysanız bu dosyanın sırasını ters çevirin." },
-      { q: "Sayfa sayısı farklı dosyaları veya grupları karıştırabilir miyim?", a: "Evet. Her dosya için adım sayısı ayarlayabilirsiniz; uzun belgeden artan sayfalar sona eklenir." },
+      { q: "Sayfa sayısı farklı dosyaları veya grupları birleştirebilir miyim?", a: "Evet. Her dosya için kaçar sayfa alınacağını seçebilirsiniz; uzun PDF'ten artan sayfalar en sona eklenir." },
     ],
     crossLink: { href: "/tr/merge-pdf", label: "PDF Birleştir" }
   },
