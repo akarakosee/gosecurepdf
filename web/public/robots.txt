@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /*.pdf$
+
+Sitemap: https://www.gosecurepdf.com/sitemap-index.xml

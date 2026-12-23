@@ -1,0 +1,10 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { RepairShell } from '../../components/RepairShell';
+import { repairCopy } from '../../i18n/toolCopy';
+const t = repairCopy.tr;
+---
+
+<ToolPage lang="tr" {...t}>
+  <RepairShell client:only="react" />
+</ToolPage>

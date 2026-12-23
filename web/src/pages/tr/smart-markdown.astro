@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { smartMarkdownCopy } from '../../i18n/toolCopy';
+import { SmartMarkdownShell } from '../../components/SmartMarkdownShell';
+import { tr } from '../../i18n/tr';
+
+const copy = smartMarkdownCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <SmartMarkdownShell client:load t={tr} />
+</ToolPage>

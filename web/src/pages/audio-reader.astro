@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { audioReaderCopy } from '../i18n/toolCopy';
+import { AudioReaderShell } from '../components/AudioReaderShell';
+
+const copy = audioReaderCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · AUDIO" {...copy}>
+  <AudioReaderShell client:load />
+</ToolPage>

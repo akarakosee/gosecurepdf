@@ -1,0 +1,570 @@
+@import 'tailwindcss';
+@plugin "@tailwindcss/typography";
+
+/* Class-driven dark mode (.dark on <html>), toggled before first paint in Base.astro. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Sanzo Wada Combination #190: Archival Paper, Ink, English Red Seal.
+ * Paper dominates; ink carries legibility; English Red is restricted to
+ * 5-10% focal accents (primary CTAs, active states, archival seal).
+ */
+:root {
+  color-scheme: light;
+  --bg-canvas: #f6f1e5;
+  --bg-surface: #fbf9f4;
+  --accent-buff: #dfd1ae;
+  --accent-buff-raw: #dfd1ae;
+  --border-hairline: #ddd4c2;
+  --ink-primary: #171718;
+  --ink-muted: #565048;
+  --accent-seal: #b03b0e;
+  --accent-seal-hover: #96310b;
+  --ink-on-seal: #fbf9f4;
+  --accent-seal-raw: #c24514;
+  --danger: #9e2a1c;
+  --success: #2f5d46;
+
+  /* Graduated concentric radius tokens (inner = outer - padding). */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --shadow-paper: 0 1px 2px rgba(23, 23, 24, 0.06);
+  --shadow-lift: 0 8px 24px rgba(23, 23, 24, 0.12);
+  --ease-archival: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #141413;
+  --bg-surface: #1f1e1b;
+  --accent-buff: #2a2722;
+  --accent-buff-raw: #dfd1ae;
+  --border-hairline: #34312b;
+  --ink-primary: #f6f1e5;
+  --ink-muted: #cfc5b2;
+  --accent-seal: #dd5f2e;
+  --accent-seal-hover: #e97245;
+  --ink-on-seal: #141413;
+  --accent-seal-raw: #c24514;
+  --danger: #e56b5b;
+  --success: #6ea887;
+
+  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lift: 0 10px 28px rgba(0, 0, 0, 0.48);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-buff: var(--accent-buff);
+  --color-buff-raw: var(--accent-buff-raw);
+  --color-hairline: var(--border-hairline);
+  --color-ink: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+  --color-seal: var(--accent-seal);
+  --color-seal-hover: var(--accent-seal-hover);
+  --color-on-seal: var(--ink-on-seal);
+  --color-seal-raw: var(--accent-seal-raw);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-white: #fbf9f4;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --font-display: 'Schibsted Grotesk Variable', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    scrollbar-gutter: stable;
+    scroll-padding-top: 64px;
+  }
+
+  body {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 400;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  * {
+    border-color: var(--border-hairline);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-seal);
+    outline-offset: 2px;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+
+    .progress-indeterminate {
+      animation: none !important;
+      transform: translateX(0) scaleX(0.45) !important;
+      opacity: 0.75;
+    }
+  }
+}
+
+@layer components {
+  .tool-stage-slot > astro-island {
+    display: block;
+    height: 100%;
+  }
+
+  /* Callout block for prose/legal pages. */
+  .prose-accent {
+    margin-top: 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    padding: 1.25rem;
+  }
+
+  .prose-accent a {
+    color: var(--accent-seal);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Tactile press feedback for primary/secondary buttons (transform/color only). */
+  .btn-motion {
+    transition:
+      transform var(--duration-fast) var(--ease-archival),
+      background-color var(--duration-fast) var(--ease-archival),
+      border-color var(--duration-fast) var(--ease-archival),
+      color var(--duration-fast) var(--ease-archival);
+  }
+
+  .btn-motion:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  /* Left-to-right English Red sweep confirmation for Copy Link button. */
+  .copy-sweep-btn {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .copy-sweep-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--accent-seal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 420ms var(--ease-archival);
+    z-index: 0;
+  }
+
+  .copy-sweep-btn[data-copied='true'],
+  .copy-sweep-btn[data-copied='true']:hover {
+    border-color: var(--accent-seal);
+    color: var(--ink-on-seal);
+  }
+
+  .copy-sweep-btn[data-copied='true']::before {
+    transform: scaleX(1);
+  }
+
+  .copy-sweep-btn[data-copied='true'] .copy-icon-default {
+    display: none;
+  }
+
+  .copy-sweep-btn[data-copied='true'] .copy-icon-check {
+    display: inline-block;
+  }
+
+  .copy-sweep-btn .copy-icon-check {
+    display: none;
+  }
+
+  /* Understated English Red edge-light trace preserved exclusively for DropZone hover/drag. */
+  .dropzone-edge-beam {
+    position: absolute;
+    inset: -1.5px;
+    border-radius: inherit;
+    padding: 1.5px;
+    overflow: hidden;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .dropzone-edge-beam::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 240%;
+    height: 240%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 305deg,
+      var(--accent-seal) 338deg,
+      var(--accent-seal-raw) 360deg
+    );
+    transform: translate(-50%, -50%);
+    animation: edge-beam-spin 6s linear infinite;
+  }
+
+  /* Drag overlay haze using archival buff tint. */
+  .drag-overlay {
+    background-color: color-mix(in srgb, var(--accent-buff) 30%, transparent);
+    animation: fade-in var(--duration-fast) var(--ease-archival) both;
+  }
+
+  /* Ordered list item motion & FLIP reorder physics. */
+  .chip-enter {
+    animation: rise-in var(--duration-base) var(--ease-archival) both;
+  }
+
+  .chip-flip-animating {
+    transition: transform 320ms var(--ease-archival);
+    will-change: transform;
+  }
+
+  .phase-enter {
+    animation: rise-in var(--duration-base) var(--ease-archival) both;
+  }
+
+  .pop-in,
+  .result-pop {
+    animation: pop-in var(--duration-base) var(--ease-archival) both;
+  }
+
+  /* Archival paper sheet elevation for rendered PDF pages. */
+  .paper-page {
+    box-shadow:
+      var(--shadow-paper),
+      0 2px 0 color-mix(in srgb, var(--ink-primary) 8%, transparent);
+  }
+
+  /* Warm archival checkerboard for transparent image previews. */
+  .bg-transparency-grid {
+    background-color: var(--bg-surface);
+    background-image: conic-gradient(
+      var(--border-hairline) 90deg,
+      var(--bg-surface) 90deg 180deg,
+      var(--border-hairline) 180deg 270deg,
+      var(--bg-surface) 270deg
+    );
+    background-size: 10px 10px;
+  }
+
+  /* Compositor-only progress fill in solid English Red. */
+  .progress-fill {
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-archival);
+    background-color: var(--accent-seal);
+  }
+
+  /* Progressive scroll reveal: only hides when JS is active (.js on <html>). */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  .js .reveal.reveal-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--duration-base) var(--ease-archival),
+      transform var(--duration-base) var(--ease-archival);
+  }
+}
+
+/*
+ * Unlayered Wada #190 overrides for @tailwindcss/typography .prose articles.
+ * Required because `--color-*: initial` clears Tailwind's default gray tokens
+ * that `.prose` otherwise references. Guarantees >= 7:1 contrast in light & dark.
+ */
+.prose.prose-wada,
+.dark .prose.prose-wada {
+  --tw-prose-body: var(--ink-primary);
+  --tw-prose-headings: var(--ink-primary);
+  --tw-prose-lead: var(--ink-muted);
+  --tw-prose-links: var(--accent-seal);
+  --tw-prose-bold: var(--ink-primary);
+  --tw-prose-counters: var(--ink-muted);
+  --tw-prose-bullets: var(--ink-muted);
+  --tw-prose-hr: var(--border-hairline);
+  --tw-prose-quotes: var(--ink-primary);
+  --tw-prose-quote-borders: var(--accent-seal);
+  --tw-prose-captions: var(--ink-muted);
+  --tw-prose-kbd: var(--ink-primary);
+  --tw-prose-kbd-shadows: 23 23 24;
+  --tw-prose-code: var(--ink-primary);
+  --tw-prose-pre-code: var(--ink-primary);
+  --tw-prose-pre-bg: var(--bg-surface);
+  --tw-prose-th-borders: var(--border-hairline);
+  --tw-prose-td-borders: var(--border-hairline);
+
+  --tw-prose-invert-body: var(--ink-primary);
+  --tw-prose-invert-headings: var(--ink-primary);
+  --tw-prose-invert-lead: var(--ink-muted);
+  --tw-prose-invert-links: var(--accent-seal);
+  --tw-prose-invert-bold: var(--ink-primary);
+  --tw-prose-invert-counters: var(--ink-muted);
+  --tw-prose-invert-bullets: var(--ink-muted);
+  --tw-prose-invert-hr: var(--border-hairline);
+  --tw-prose-invert-quotes: var(--ink-primary);
+  --tw-prose-invert-quote-borders: var(--accent-seal);
+  --tw-prose-invert-captions: var(--ink-muted);
+  --tw-prose-invert-code: var(--ink-primary);
+  --tw-prose-invert-pre-code: var(--ink-primary);
+  --tw-prose-invert-pre-bg: var(--bg-surface);
+  --tw-prose-invert-th-borders: var(--border-hairline);
+  --tw-prose-invert-td-borders: var(--border-hairline);
+
+  color: var(--ink-primary);
+}
+
+.prose.prose-wada :where(p, li, ol, ul, blockquote, td, th):not(:where(.not-prose, .not-prose *)) {
+  color: var(--ink-primary);
+}
+
+.prose.prose-wada :where(figcaption):not(:where(.not-prose, .not-prose *)) {
+  color: var(--ink-muted);
+}
+
+.prose.prose-wada :is(ol, ul):not(:where(.not-prose, .not-prose *)) > li::marker {
+  color: var(--ink-muted);
+}
+
+.prose.prose-wada :where(h1, h2, h3, h4):not(:where(.not-prose, .not-prose *)) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.prose.prose-wada :where(strong, b):not(:where(.not-prose, .not-prose *)) {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.prose.prose-wada :where(a):not(:where(.not-prose, .not-prose *)) {
+  color: var(--accent-seal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-seal) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.prose.prose-wada :where(a):not(:where(.not-prose, .not-prose *)):hover {
+  text-decoration-color: var(--accent-seal);
+}
+
+.prose.prose-wada :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+  border-inline-start-color: var(--accent-seal);
+  color: var(--ink-primary);
+}
+
+.prose.prose-wada :where(hr):not(:where(.not-prose, .not-prose *)) {
+  border-color: var(--border-hairline);
+}
+
+.prose.prose-wada :where(th, td):not(:where(.not-prose, .not-prose *)) {
+  border-color: var(--border-hairline);
+}
+
+.prose.prose-wada :where(code):not(:where(.not-prose, .not-prose *)) {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--ink-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  padding: 0.125rem 0.375rem;
+}
+
+.prose.prose-wada :where(code):not(:where(.not-prose, .not-prose *))::before,
+.prose.prose-wada :where(code):not(:where(.not-prose, .not-prose *))::after {
+  content: none;
+}
+
+.prose.prose-wada :where(pre):not(:where(.not-prose, .not-prose *)) {
+  font-family: var(--font-mono);
+  color: var(--ink-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.prose.prose-wada :where(pre code):not(:where(.not-prose, .not-prose *)) {
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
+}
+
+@keyframes edge-beam-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-enter {
+  animation: toast-enter 200ms var(--ease-archival) both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-indeterminate 1.4s var(--ease-archival) infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-nav-dialog {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overscroll-behavior: contain;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+.mobile-nav-dialog::backdrop {
+  background: rgba(23, 23, 24, 0.45);
+}
+
+.global-search-dialog::backdrop {
+  background: rgba(20, 20, 19, 0.55);
+}
+
+@media (max-width: 767px) {
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .chip-enter,
+  .phase-enter,
+  .pop-in,
+  .result-pop,
+  .toast-enter {
+    animation: none !important;
+  }
+
+  .dropzone-edge-beam {
+    display: none !important;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.45);
+  }
+  50% {
+    transform: translateX(40%) scaleX(0.55);
+  }
+  100% {
+    transform: translateX(220%) scaleX(0.45);
+  }
+}

@@ -1,0 +1,221 @@
+---
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/jetbrains-mono';
+
+import schibstedLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import schibstedLatinExt from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2?url';
+import jetbrainsLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import jetbrainsLatinExt from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2?url';
+
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
+
+interface Props {
+  title: string;
+  description: string;
+  keywords?: string;
+  lang?: 'en' | 'tr';
+  ogType?: 'website' | 'article';
+  alternateHref?: string | null;
+  publishedTime?: string;
+  modifiedTime?: string;
+  includeHomeSchema?: boolean;
+}
+const {
+  title,
+  description,
+  lang = 'en',
+  ogType = 'website',
+  alternateHref,
+  publishedTime,
+  modifiedTime,
+  includeHomeSchema = false,
+} = Astro.props;
+
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const rawPath = Astro.url.pathname;
+const cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+const canonical = `${origin}${cleanPath}`;
+const enPath = cleanPath.replace(/^\/tr(\/|$)/, '/') || '/';
+const trPath = enPath === '/' ? '/tr' : `/tr${enPath}`;
+
+const toAbsUrl = (href: string) => {
+  const abs = /^https?:\/\//.test(href)
+    ? href
+    : `${origin}${href.startsWith('/') ? href : `/${href}`}`;
+  const u = new URL(abs);
+  const p = u.pathname === '/' ? '/' : u.pathname.replace(/\/+$/, '');
+  return `${u.origin}${p}`;
+};
+
+let enHref: string | null = null;
+let trHref: string | null = null;
+let xDefaultHref = canonical;
+
+if (alternateHref === null) {
+  if (lang === 'tr') trHref = canonical;
+  else enHref = canonical;
+  xDefaultHref = canonical;
+} else if (typeof alternateHref === 'string') {
+  const altUrl = toAbsUrl(alternateHref);
+  enHref = lang === 'en' ? canonical : altUrl;
+  trHref = lang === 'tr' ? canonical : altUrl;
+  xDefaultHref = enHref;
+} else {
+  enHref = `${origin}${enPath}`;
+  trHref = `${origin}${trPath}`;
+  xDefaultHref = enHref;
+}
+
+const ogLocale = lang === 'tr' ? 'tr_TR' : 'en_US';
+const ogLocaleAlternate = lang === 'tr' ? 'en_US' : 'tr_TR';
+const ogImageAlt =
+  lang === 'tr'
+    ? 'GoSecurePDF: WebAssembly ile tarayıcıda yerel çalışan PDF araçları'
+    : 'GoSecurePDF: Local browser-based PDF tools powered by WebAssembly';
+
+const homeSchema = includeHomeSchema
+  ? {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          name: 'GoSecurePDF',
+          url: 'https://www.gosecurepdf.com',
+          logo: 'https://www.gosecurepdf.com/icon-192.png?v=2',
+          sameAs: [
+            'https://github.com/akarakosee/gosecurepdf',
+            'https://www.linkedin.com/in/ayberk-karakose/',
+          ],
+        },
+        {
+          '@type': 'WebSite',
+          name: 'GoSecurePDF',
+          url: 'https://www.gosecurepdf.com',
+          inLanguage: lang === 'tr' ? 'tr-TR' : 'en-US',
+          publisher: {
+            '@type': 'Organization',
+            name: 'GoSecurePDF',
+            url: 'https://www.gosecurepdf.com',
+          },
+        },
+      ],
+    }
+  : null;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" id="theme-color-meta" content="#F6F1E5" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="GoSecurePDF" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {ogType === 'article' && modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime} />
+    )}
+    <meta property="og:image" content={`${origin}/og-image.png?v=2`} />
+    <meta property="og:image:secure_url" content={`${origin}/og-image.png?v=2`} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${origin}/og-image.png?v=2`} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/manifest.webmanifest?v=2" />
+    <link rel="preload" as="font" type="font/woff2" href={schibstedLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={jetbrainsLatin} crossorigin />
+    {
+      lang === 'tr' && (
+        <>
+          <link rel="preload" as="font" type="font/woff2" href={schibstedLatinExt} crossorigin />
+          <link rel="preload" as="font" type="font/woff2" href={jetbrainsLatinExt} crossorigin />
+        </>
+      )
+    }
+    <link rel="canonical" href={canonical} />
+    {enHref && <link rel="alternate" hreflang="en" href={enHref} />}
+    {trHref && <link rel="alternate" hreflang="tr" href={trHref} />}
+    <link rel="alternate" hreflang="x-default" href={xDefaultHref} />
+
+    <script is:inline>
+      // Mark JS active (for progressive .js .reveal) and apply theme before first paint.
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        const stored = localStorage.getItem('theme');
+        const dark =
+          stored === 'dark' ||
+          (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        root.classList.toggle('dark', dark);
+        document.getElementById('theme-color-meta')?.setAttribute('content', dark ? '#141413' : '#F6F1E5');
+      })();
+    </script>
+
+    {homeSchema && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(homeSchema).replace(/</g, '\\u003c')}
+        is:inline
+      />
+    )}
+  </head>
+  <body class="flex min-h-dvh flex-col bg-canvas text-ink antialiased selection:bg-buff selection:text-ink">
+    <Header lang={lang} alternateHref={alternateHref} />
+    <main class="w-full flex-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <script>
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (reduce || !('IntersectionObserver' in window)) {
+        for (const el of targets) el.classList.add('reveal-in');
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('reveal-in');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.12, rootMargin: '160px 0px' },
+        );
+        for (const el of targets) io.observe(el);
+
+        setTimeout(() => {
+          for (const el of targets) el.classList.add('reveal-in');
+          io.disconnect();
+        }, 500);
+      }
+    </script>
+    <Analytics />
+    <SpeedInsights />
+  </body>
+</html>

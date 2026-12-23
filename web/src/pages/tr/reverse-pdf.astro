@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { ReverseShell } from '../../components/ReverseShell';
+import { reverseCopy } from '../../i18n/toolCopy';
+import { tr } from '../../i18n/tr';
+
+const copy = reverseCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ReverseShell client:load t={tr} />
+</ToolPage>

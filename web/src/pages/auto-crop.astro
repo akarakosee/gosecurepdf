@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { autoCropCopy } from '../i18n/toolCopy';
+import { AutoCropShell } from '../components/AutoCropShell';
+
+const copy = autoCropCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EDIT · CROP" {...copy}>
+  <AutoCropShell client:load />
+</ToolPage>

@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { extractHiddenTextCopy } from '../../i18n/toolCopy';
+import { ExtractHiddenTextShell } from '../../components/ExtractHiddenTextShell';
+import { tr } from '../../i18n/tr';
+
+const copy = extractHiddenTextCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ExtractHiddenTextShell client:load t={tr} />
+</ToolPage>

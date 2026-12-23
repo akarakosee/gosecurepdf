@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { autoRedactCopy } from '../i18n/toolCopy';
+import { AutoRedactShell } from '../components/AutoRedactShell';
+
+const copy = autoRedactCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="SECURITY · REDACT" {...copy}>
+  <AutoRedactShell client:load />
+</ToolPage>

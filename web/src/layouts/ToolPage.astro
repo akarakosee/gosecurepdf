@@ -1,0 +1,451 @@
+---
+// Tool page layout: breadcrumb + H1 + tagline, slotted interactive tool,
+// Wada #190 share bar (Copy Link + WhatsApp), clean step list,
+// related tools from the same category, and FAQ.
+import Base from './Base.astro';
+import GlobalFaq from '../components/GlobalFaq.astro';
+import {
+  TOOL_CATEGORIES,
+  getRelatedTools,
+  getToolBySlug,
+  getToolHref,
+} from '../data/tools';
+
+interface Step {
+  name: string;
+  text: string;
+}
+interface QA {
+  q: string;
+  a: string;
+}
+interface Props {
+  lang: 'en' | 'tr';
+  badgeLabel?: string;
+  title: string;
+  description: string;
+  keywords?: string;
+  h1: string;
+  tagline: string;
+  howToName: string;
+  howItWorks: string;
+  steps: Step[];
+  faqTitle?: string;
+  faq?: QA[];
+  maxWidthClass?: string;
+}
+const p = Astro.props;
+
+const currentSlug = Astro.url.pathname.replace(/^\/tr\//, '/').replace(/^\/|\/$/g, '');
+const currentTool = getToolBySlug(currentSlug);
+const currentCategory = currentTool
+  ? TOOL_CATEGORIES.find((cat) => cat.id === currentTool.category)
+  : undefined;
+const relatedTools = getRelatedTools(currentSlug, 6);
+const homeHref = p.lang === 'tr' ? '/tr' : '/';
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const rawPath = Astro.url.pathname;
+const cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+const canonical = `${origin}${cleanPath}`;
+const homeUrl = `${origin}${homeHref}`;
+
+const copy = p.lang === 'tr'
+  ? {
+      allTools: 'Tüm araçlar',
+      shareTitle: 'Bu aracı faydalı buldunuz mu?',
+      shareSubtitle: 'Arkadaşlarınızla ve çalışma grubunuzla paylaşın.',
+      copyLink: 'Linki Kopyala',
+      copied: 'Kopyalandı',
+      share: 'Paylaş',
+      privacyTitle: '%100 Tarayıcı İçi İşlem',
+      privacyBody: 'Dosyalar cihazınızdan çıkmaz; 0 KB yükleme.',
+      relatedTools: 'İlgili araçlar',
+    }
+  : {
+      allTools: 'All tools',
+      shareTitle: 'Found this tool helpful?',
+      shareSubtitle: 'Share it with your colleagues or study group.',
+      copyLink: 'Copy Link',
+      copied: 'Copied',
+      share: 'Share',
+      privacyTitle: '100% In-Browser Processing',
+      privacyBody: 'Files never leave your device; 0 KB uploaded.',
+      relatedTools: 'Related tools',
+    };
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      name: `GoSecurePDF - ${p.h1}`,
+      url: canonical,
+      description: p.description,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires a modern browser with WebAssembly support',
+      inLanguage: p.lang === 'tr' ? 'tr-TR' : 'en-US',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'GoSecurePDF',
+        url: 'https://www.gosecurepdf.com',
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: p.lang === 'tr' ? 'Ana Sayfa' : 'Home',
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: p.h1,
+          item: canonical,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={p.title} description={p.description} keywords={p.keywords} lang={p.lang}>
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+    is:inline
+  />
+
+  <div class="mx-auto w-full max-w-[1160px] px-4 pt-4 pb-3 lg:pt-5 lg:pb-4">
+    <!-- Header block: breadcrumb + H1 + tagline, full width above the grid -->
+    <div class="mb-4 min-w-0">
+      <nav aria-label="Breadcrumb" class="mb-1.5 flex flex-wrap items-center justify-center gap-2 text-xs text-ink-muted lg:mb-2 lg:justify-start">
+        <a
+          href={homeHref}
+          class="inline-flex min-h-11 items-center rounded-xs px-1.5 -mx-1.5 hover:text-seal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+        >
+          {copy.allTools}
+        </a>
+        {
+          currentCategory && (
+            <>
+              <span aria-hidden="true">/</span>
+              <a
+                href={`${homeHref}?cat=${currentCategory.id}#tools`}
+                class="inline-flex min-h-11 items-center rounded-xs px-1.5 -mx-1.5 hover:text-seal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+              >
+                {currentCategory[p.lang].name}
+              </a>
+            </>
+          )
+        }
+      </nav>
+      <h1 class="text-center font-display text-[24px] leading-[1.25] font-semibold tracking-[-0.025em] text-ink sm:text-[34px] lg:text-left">
+        {p.h1}
+      </h1>
+      <p class="mx-auto mt-1.5 max-w-[38ch] text-center text-sm leading-[1.375rem] text-ink-muted lg:mx-0 lg:max-w-[65ch] lg:text-left lg:h-[2.75rem] lg:line-clamp-2">{p.tagline}</p>
+    </div>
+
+    <!-- 2-col x 2-row grid: Row 1 (DropZone | How it works), Row 2 (Share Bar | Privacy card) -->
+    <div class="grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]">
+      <!-- Row 1, Col 1: Tool slot -->
+      <div class="tool-stage-slot min-w-0 lg:col-start-1 lg:row-start-1 lg:h-[428px]">
+        <slot />
+      </div>
+
+      <!-- Row 2, Col 1: Share Bar (fixed desktop height matched to Privacy card) -->
+      <div class="flex flex-col justify-between gap-3 rounded-md border border-hairline bg-surface px-5 py-3.5 sm:flex-row sm:items-center lg:col-start-1 lg:row-start-2 lg:h-[84px]">
+        <div class="flex items-start gap-3">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="mt-0.5 shrink-0 text-seal"
+          >
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+            <polyline points="16 6 12 2 8 6" />
+            <line x1="12" y1="2" x2="12" y2="15" />
+          </svg>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-ink">{copy.shareTitle}</p>
+            <p class="mt-0.5 text-xs text-ink-muted">{copy.shareSubtitle}</p>
+          </div>
+        </div>
+        <div class="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:justify-end">
+          <button
+            type="button"
+            id="copy-page-btn"
+            data-copied="false"
+            data-copied-label={copy.copied}
+            class="copy-sweep-btn inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center rounded-sm border border-hairline bg-canvas px-3 py-2 text-xs font-medium text-ink hover:border-seal hover:text-seal data-[copied=true]:border-seal data-[copied=true]:text-on-seal data-[copied=true]:hover:text-on-seal transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <span class="relative z-10 inline-flex items-center gap-1.5">
+              <svg
+                class="copy-icon-default"
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+              <svg
+                class="copy-icon-check"
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span id="copy-btn-text">{copy.copyLink}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            id="native-share-btn"
+            hidden
+            class="hidden min-h-11 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-sm border border-hairline bg-canvas px-3 py-2 text-xs font-medium text-ink hover:border-seal hover:text-seal transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            <span>{copy.share}</span>
+          </button>
+          <a
+            href={`https://api.whatsapp.com/send?text=${encodeURIComponent((p.title || 'GoSecurePDF') + ' - ' + Astro.url.href)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-sm bg-success px-3 py-2 text-xs font-medium text-on-seal hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+              <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+            </svg>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- Row 1, Col 2: How it works (fixed desktop height across all 75 tools) -->
+      <section class="flex flex-col overflow-hidden rounded-md border border-hairline bg-surface p-4 lg:p-5 lg:col-start-2 lg:row-start-1 lg:h-[428px]">
+        <h2 class="border-b border-hairline pb-2.5 font-display text-base font-semibold tracking-[-0.015em] text-ink">
+          {p.howItWorks}
+        </h2>
+        <ol class="relative mt-3 space-y-2.5 lg:mt-4 lg:space-y-3.5">
+          {
+            p.steps.map((s, i) => (
+              <li class="relative flex items-start gap-3">
+                {i < p.steps.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    class="absolute left-[11px] top-6 bottom-[-14px] w-px bg-hairline"
+                  />
+                )}
+                <span class="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-xs border border-hairline bg-canvas text-xs font-semibold text-seal tabular-nums">
+                  {i + 1}
+                </span>
+                <div class="min-w-0 pt-0.5">
+                  <h3 class="text-sm font-semibold leading-snug text-ink">{s.name}</h3>
+                  <p class="mt-0.5 line-clamp-2 text-xs leading-relaxed text-ink-muted">{s.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <dl class="mt-auto space-y-1.5 border-t border-hairline pt-3 text-xs">
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{p.lang === 'tr' ? 'İşlem motoru' : 'Engine'}</dt>
+            <dd class="font-medium text-ink">{p.lang === 'tr' ? 'Tarayıcı içi (WASM)' : 'In-browser (WASM)'}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{p.lang === 'tr' ? 'Sunucuya yükleme' : 'Upload'}</dt>
+            <dd class="font-mono font-medium text-ink tabular-nums">
+              {p.lang === 'tr' ? '0 KB (yerel)' : '0 KB (local)'}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-ink-muted">{p.lang === 'tr' ? 'Erişim' : 'Access'}</dt>
+            <dd class="font-medium text-ink">
+              {p.lang === 'tr' ? 'Kayıt ve filigran yok' : 'No signup or watermark'}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Row 2, Col 2: Local privacy card (fixed desktop height matched to Share Bar) -->
+      <div class="flex items-center gap-3 rounded-md border border-hairline bg-surface px-5 py-3.5 lg:col-start-2 lg:row-start-2 lg:h-[84px]">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="shrink-0 text-seal"
+        >
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-ink">{copy.privacyTitle}</p>
+          <p class="mt-0.5 text-xs text-ink-muted">{copy.privacyBody}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const btn = document.getElementById('copy-page-btn');
+      const txt = document.getElementById('copy-btn-text');
+      const shareBtn = document.getElementById('native-share-btn');
+
+      if (shareBtn && typeof navigator.share === 'function') {
+        shareBtn.hidden = false;
+        shareBtn.classList.remove('hidden');
+        shareBtn.classList.add('inline-flex');
+        shareBtn.addEventListener('click', () => {
+          navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
+        });
+      }
+
+      if (!btn || !txt) return;
+      const orig = txt.textContent || '';
+      const copied = btn.getAttribute('data-copied-label') || 'Copied';
+      let timer;
+
+      const showCopied = () => {
+        btn.setAttribute('data-copied', 'true');
+        txt.textContent = copied;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.setAttribute('data-copied', 'false');
+          txt.textContent = orig;
+        }, 2400);
+      };
+
+      const fallbackCopy = (text) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      };
+
+      btn.addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard
+            .writeText(url)
+            .then(showCopied)
+            .catch(() => {
+              if (fallbackCopy(url)) showCopied();
+            });
+          return;
+        }
+        if (fallbackCopy(url)) showCopied();
+      });
+    })();
+  </script>
+
+  <!-- Related tools from tools.ts -->
+  <div class="mx-auto mt-3 flex max-w-[1160px] flex-col px-4 pb-0">
+    <h2 class="mb-3 font-display text-xl font-semibold tracking-[-0.02em] text-ink">
+      {copy.relatedTools}
+    </h2>
+    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        relatedTools.map((tool) => (
+          <li class="min-w-0">
+            <a
+              href={getToolHref(tool.slug, p.lang)}
+              class="group flex min-h-[76px] sm:h-[96px] flex-col justify-start rounded-xl sm:rounded-md border border-hairline bg-surface p-3.5 hover:border-seal hover:bg-buff/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            >
+              <div class="flex min-w-0 items-start justify-between gap-2">
+                <span class="truncate text-sm font-semibold leading-5 text-ink group-hover:text-seal transition-colors">
+                  {tool[p.lang].name}
+                </span>
+              </div>
+              <span class="mt-1.5 line-clamp-2 text-xs leading-[18px] text-ink-muted">{tool[p.lang].summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="mt-4">
+    <GlobalFaq lang={p.lang} toolFaq={p.faq} />
+  </div>
+</Base>

@@ -1,0 +1,30 @@
+---
+title: "How to merge bank statements into one PDF"
+description: "Combine multiple monthly bank statement PDFs for loans, visas, or taxes locally inside your browser."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "banka-dekontu-pdf-birlestirme"
+tags: ["merge pdf", "bank statements", "privacy"]
+---
+import { MergeShell } from '../../../components/MergeShell';
+
+To merge bank statements into one PDF without uploading financial data, use a client-side browser tool that runs in device memory. Drop your monthly statement PDFs, drag them into chronological order, and export a single file locally using [Merge PDFs](/merge-pdf). No account or server transfer is required.
+
+Bank statements include account numbers, balances, transactions, and your home address. Uploading them to a remote server just to stitch pages together creates unnecessary exposure.
+
+## Merge statements in your browser
+
+Use the tool below to combine your monthly PDFs locally. No software install, account, or file upload is required.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <MergeShell client:only="react" />
+</div>
+
+### Steps
+1. **Add your files:** Drop the monthly statement PDFs into the box above.
+2. **Set the order:** Drag files into chronological order if needed.
+3. **Merge:** Click Merge PDF to combine the pages in browser memory.
+4. **Download:** Save the single combined PDF to your computer.
+
+### Verifying it stays offline
+After this page loads, open the DevTools Network tab (or disconnect Wi-Fi) and run the merge. Zero document bytes leave your machine. If the combined file exceeds email limits, shrink it locally with [Compress PDF](/compress-pdf).

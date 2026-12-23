@@ -1,0 +1,33 @@
+---
+title: "How to compress a PDF for email"
+description: "Reduce PDF file size in your browser so large documents fit under 20 MB or 25 MB email attachment limits."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "e-posta-icin-pdf-boyutu-kucultme"
+tags: ["compress pdf", "reduce pdf size", "email attachments"]
+---
+import { CompressShell } from '../../../components/CompressShell';
+
+To compress a PDF for Gmail or Outlook attachment limits (20 MB to 25 MB) without uploading private files, re-encode its embedded images locally inside your browser. Drop the document into [Compress PDF](/compress-pdf) below, let WebAssembly shrink oversized images and duplicate objects in memory, and download the smaller PDF.
+
+## Compress a PDF locally
+
+Tax returns, resumes, and signed contracts do not need to leave your computer to get smaller. Drop a file below to compress it in browser memory.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <CompressShell client:only="react" />
+</div>
+
+### Why PDFs grow large
+Three causes account for most oversized PDFs:
+1. **Uncompressed images:** Scanners often store pages as large raw or high-DPI images inside the PDF.
+2. **Embedded fonts:** Editors sometimes include full font families even when only a few characters appear.
+3. **Old revision data:** Repeated edits can leave unused objects inside the file structure.
+
+### What this tool does
+When you run compression in WebAssembly locally, the engine:
+- Re-encodes and downsamples oversized images to lower screen-friendly resolutions.
+- Deduplicates unused PDF objects and cleans redundant streams.
+- Keeps vector text readable instead of turning every page into a blurry image.
+
+There are no daily quotas, paywalls, or watermarks because your own device handles the processing. If you also want to clear document properties such as author or title before emailing, use [Clear PDF Metadata](/sanitize-pdf).

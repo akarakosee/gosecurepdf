@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { smartMarkdownCopy } from '../i18n/toolCopy';
+import { SmartMarkdownShell } from '../components/SmartMarkdownShell';
+
+const copy = smartMarkdownCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · AI" {...copy}>
+  <SmartMarkdownShell client:load />
+</ToolPage>

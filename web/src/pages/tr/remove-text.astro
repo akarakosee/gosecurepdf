@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { removeTextCopy } from '../../i18n/toolCopy';
+import { RemoveTextShell } from '../../components/RemoveTextShell';
+import { tr } from '../../i18n/tr';
+
+const copy = removeTextCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <RemoveTextShell client:load t={tr} />
+</ToolPage>

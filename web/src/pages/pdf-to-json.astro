@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { pdfToJsonCopy } from '../i18n/toolCopy';
+import { PdfToJsonShell } from '../components/PdfToJsonShell';
+
+const copy = pdfToJsonCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · JSON" {...copy}>
+  <PdfToJsonShell client:load />
+</ToolPage>

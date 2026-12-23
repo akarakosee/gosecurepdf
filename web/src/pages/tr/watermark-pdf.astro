@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { watermarkCopy } from '../../i18n/toolCopy';
+import { WatermarkShell } from '../../components/WatermarkShell';
+import { tr } from '../../i18n/tr';
+
+const copy = watermarkCopy.tr;
+---
+
+<ToolPage lang="tr" badgeLabel="GÜVENLİK · FİLİGRAN" {...copy}>
+  <WatermarkShell t={tr} client:load />
+</ToolPage>

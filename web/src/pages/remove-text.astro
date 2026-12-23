@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { removeTextCopy } from '../i18n/toolCopy';
+import { RemoveTextShell } from '../components/RemoveTextShell';
+
+const copy = removeTextCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="OPTIMIZE · TEMPLATE" {...copy}>
+  <RemoveTextShell client:load />
+</ToolPage>

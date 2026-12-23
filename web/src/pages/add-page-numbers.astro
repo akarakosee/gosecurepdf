@@ -1,0 +1,10 @@
+---
+import { NumberShell } from '../components/NumberShell';
+import ToolPage from '../layouts/ToolPage.astro';
+import { numberCopy } from '../i18n/toolCopy';
+import { en } from '../i18n/en';
+---
+
+<ToolPage lang="en" badgeLabel="UTILITY · ORGANIZE" {...numberCopy.en}>
+  <NumberShell client:load t={en} />
+</ToolPage>

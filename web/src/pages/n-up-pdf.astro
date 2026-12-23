@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { NUpShell } from '../components/NUpShell';
+import { nupCopy } from '../i18n/toolCopy';
+
+const copy = nupCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="LAYOUT · N-UP" {...nupCopy.en}>
+  <NUpShell client:load />
+</ToolPage>

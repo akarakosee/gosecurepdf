@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { pdfToHtmlCopy } from '../../i18n/toolCopy';
+import { PdfToHtmlShell } from '../../components/PdfToHtmlShell';
+import { tr } from '../../i18n/tr';
+
+const copy = pdfToHtmlCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <PdfToHtmlShell client:load t={tr} />
+</ToolPage>

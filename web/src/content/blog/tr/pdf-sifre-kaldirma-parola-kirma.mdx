@@ -1,0 +1,29 @@
+---
+title: "PDF şifre kaldırma: bilinen parolayı silme"
+description: "Maaş bordrosu veya banka dekontu gibi parolalı PDF dosyalarından bildiğiniz parolayı sunucuya yüklemeden kaldırın."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "how-to-remove-password-from-pdf-mac-windows"
+tags: ["pdf şifre kaldırma", "şifreli pdf açma", "pdf parola silme"]
+---
+import { UnlockShell } from '../../../components/UnlockShell';
+import { tr } from '../../../i18n/tr';
+
+Parolasını bildiğiniz bir PDF dosyasının kilidini uzak sunucuya yüklemeden kaldırmak için [PDF Şifresini Kaldır](/tr/unlock-pdf) aracını kullanabilirsiniz. Maaş bordrosu veya banka dekontunu tarayıcınızda açın, mevcut açılış parolasını girin ve şifresiz kopyayı kendi cihaz belleğinizden kaydedin.
+
+## Parolayı yerel olarak kaldırın
+
+Parolalı belgeler genellikle hassas kişisel veriler içerir. Bu nedenle kilit açma işlemi burada uzak bir sunucuya değil, kendi cihazınızın belleğine dayanır.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <UnlockShell client:only="react" t={tr} />
+</div>
+
+### Nasıl kullanılır?
+1. **Dosyayı seçin:** Parolalı PDF dosyasını yukarıdaki alana bırakın.
+2. **Mevcut parolayı girin:** Dosyayı açmak için kullanılan geçerli parolayı yazın.
+3. **Kilidi kaldırın:** Araç belgeyi çözer ve şifrelemesiz bir kopya oluşturur.
+4. **İndirin:** Yeni dosyayı kaydedin; artık parola sormadan açılır.
+
+### Bilinmeyen bir parola kırılabilir mi?
+Hayır. Bu araç yalnızca geçerli parolayı girdiğinizde koruma katmanını kaldırır. Güncel AES-256 PDF şifrelemesi, parola bilinmeden kısa sürede çözülemez. Şifreyi kaldırdıktan sonra belgeyi [PDF Birleştir](/tr/merge-pdf) ile diğer dosyalarla birleştirebilirsiniz.

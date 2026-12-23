@@ -1,0 +1,31 @@
+---
+title: "Banka dekontlarını güvenli şekilde tek PDF yapma"
+description: "Vize, kredi veya vergi işlemleri için banka hesap dökümlerinizi sunucuya yüklemeden tarayıcınızda tek PDF olarak birleştirin."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "how-to-merge-bank-statements"
+tags: ["pdf birleştirme", "banka dekontu", "gizlilik"]
+---
+import { MergeShell } from '../../../components/MergeShell';
+import { tr } from '../../../i18n/tr';
+
+Banka hesap dökümlerini sunucuya yüklemeden tek bir PDF dosyasında birleştirmek için doğrudan tarayıcı belleğinde çalışan [PDF Birleştir](/tr/merge-pdf) aracını kullanabilirsiniz. Aylık dökümleri aşağıdaki kutuya bırakın, tarih sırasına göre sürükleyip düzenleyin ve tek dosyayı yerel olarak kaydedin. Üyelik veya dosya yükleme gerekmez.
+
+Banka dökümleri hesap numaralarını, adresi, bakiye bilgilerini ve tüm harcama geçmişini içerir. Sadece sayfaları birleştirmek için bu belgeleri uzak bir sunucuya yüklemek gereksiz bir gizlilik riski yaratır.
+
+## Banka dökümlerini tarayıcınızda birleştirin
+
+Program kurmadan veya üye olmadan aylık PDF'lerinizi doğrudan cihazınızda birleştirebilirsiniz. Belgeleriniz tarayıcı belleğinde işlenir ve sunucuya gönderilmez.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <MergeShell client:only="react" t={tr} />
+</div>
+
+### Nasıl kullanılır?
+1. **Dosyaları ekleyin:** Aylık banka dökümü PDF'lerini yukarıdaki alana bırakın.
+2. **Sıraya koyun:** Gerekiyorsa dosyaları sürükleyerek tarih sırasına dizin.
+3. **Birleştirin:** Birleştir düğmesine tıklayın; sayfalar tarayıcı belleğinde tek dosyada toplanır.
+4. **İndirin:** Oluşan PDF dosyasını bilgisayarınıza kaydedin.
+
+### Çevrimdışı doğrulama
+Sayfa yüklendikten sonra tarayıcınızın DevTools Ağ sekmesini açabilir veya internet bağlantınızı kesebilirsiniz. Birleştirme işlemi ağa 0 KB belge verisi göndermeden tamamlanır. Oluşan dosya e-posta sınırını aşarsa [PDF Küçült](/tr/compress-pdf) ile boyutunu yerel olarak düşürebilirsiniz.

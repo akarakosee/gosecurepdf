@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { contrastEnhancerCopy } from '../../i18n/toolCopy';
+import { ContrastEnhancerShell } from '../../components/ContrastEnhancerShell';
+import { tr } from '../../i18n/tr';
+
+const copy = contrastEnhancerCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ContrastEnhancerShell client:load t={tr} />
+</ToolPage>

@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { removeAnnotationsCopy } from '../i18n/toolCopy';
+import { RemoveAnnotationsShell } from '../components/RemoveAnnotationsShell';
+
+const copy = removeAnnotationsCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EDIT · CLEAN" {...copy}>
+  <RemoveAnnotationsShell client:load />
+</ToolPage>

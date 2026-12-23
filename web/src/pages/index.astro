@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import GlobalFaq from '../components/GlobalFaq.astro';
+import { HeroPixelStage } from '../components/HeroPixelStage';
+import { ToolDirectory } from '../components/ToolDirectory';
+import { TOOLS, getToolHref } from '../data/tools';
+
+const origin = Astro.site?.origin ?? 'https://www.gosecurepdf.com';
+
+const directorySchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'GoSecurePDF Local Browser PDF Tools',
+  numberOfItems: TOOLS.length,
+  itemListElement: TOOLS.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: tool.en.name,
+    url: `${origin}${getToolHref(tool.slug, 'en')}`,
+  })),
+};
+
+const verifySteps = [
+  'Press F12 (or Cmd+Option+I on macOS) and open the Network tab.',
+  'Clear the request log, then open any tool and drop a local PDF.',
+  'Run the conversion, merge, compression, or redaction.',
+  'Inspect the log: no POST or PUT request carries your document bytes.',
+];
+---
+
+<Base
+  title="Free Private PDF Tools (75, No Upload) | GoSecurePDF"
+  description="Run 75 free PDF tools locally in your browser with WebAssembly. Merge, split, compress, convert, sign, and permanently redact PDFs with 0 KB uploaded."
+  lang="en"
+  includeHomeSchema={true}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(directorySchema)} is:inline />
+
+  <!-- Hero split: flush top/bottom alignment left text, right 8-scene pixel stage -->
+  <section class="mx-auto max-w-[1100px] px-4 pt-5 pb-3 sm:pt-8 sm:pb-6 lg:pt-12 lg:pb-10">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-stretch lg:gap-10">
+      <div class="flex h-full flex-col justify-between gap-6">
+        <div>
+          <h1 class="mt-0 text-center font-display text-[24px] leading-[1.2] font-semibold tracking-[-0.025em] text-ink sm:text-3xl lg:text-left lg:text-[clamp(2rem,3.4vw,2.75rem)] lg:leading-[1.08]">
+            PDF tools that run inside your browser.
+          </h1>
+          <p class="mx-auto mt-2 max-w-[38ch] text-center text-sm leading-snug text-ink-muted sm:hidden">
+            Merge, split, compress, convert, sign, and redact PDFs locally in your browser with zero
+            uploads.
+          </p>
+          <p class="hidden sm:block mx-auto mt-2 max-w-[38ch] text-center text-sm leading-snug text-ink-muted lg:mx-0 lg:mt-4 lg:max-w-[56ch] lg:text-left lg:text-base lg:leading-relaxed">
+            Merge, split, compress, rotate, convert, sign, and redact sensitive documents locally
+            with WebAssembly. Every operation stays in your device memory with zero uploads, no
+            accounts, and no file size queues.
+          </p>
+          <p class="mt-2 text-center text-xs font-medium text-ink-muted lg:hidden">
+            0 KB uploaded · In-browser WebAssembly · 75 free tools
+          </p>
+          <ul class="mt-5 hidden max-w-[56ch] space-y-2 border-t border-hairline pt-4 text-sm text-ink-muted lg:block">
+            <li class="flex items-start gap-2.5">
+              <span aria-hidden="true" class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-seal" />
+              <span>All 75 tools execute locally in browser memory via WebAssembly.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span aria-hidden="true" class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-seal" />
+              <span>Zero server uploads; verify 0 KB transferred in your DevTools Network tab.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span aria-hidden="true" class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-seal" />
+              <span>No accounts, daily file limits, ads, or output watermarks.</span>
+            </li>
+          </ul>
+        </div>
+        <a
+          href="#tools"
+          class="btn-motion mt-auto hidden self-start items-center gap-1.5 rounded-sm bg-seal px-4 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas lg:inline-flex"
+        >
+          Browse tools &darr;
+        </a>
+      </div>
+      <div class="hidden w-full min-w-0 lg:block lg:h-full">
+        <HeroPixelStage client:media="(min-width: 1024px)" lang="en" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Workbench, Core 8 Showcase, and 6-Category 3-Col Directory -->
+  <section id="tools" class="mx-auto max-w-[1100px] px-4 pb-8 sm:pb-12">
+    <ToolDirectory client:load lang="en" />
+  </section>
+
+  <!-- Verify 0 KB Upload in DevTools Network Tab -->
+  <section
+    aria-labelledby="verify-heading"
+    class="mx-auto max-w-[1100px] border-t border-hairline px-4 py-8 sm:py-12"
+  >
+    <div class="grid gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2
+          id="verify-heading"
+          class="font-display text-2xl font-semibold tracking-[-0.02em] text-ink"
+        >
+          Verify 0 KB upload in DevTools
+        </h2>
+        <p class="mt-3 max-w-[46ch] text-sm leading-relaxed text-ink-muted">
+          Privacy claims should be testable. GoSecurePDF runs PDF rendering, compression, OCR, and
+          encryption inside local Web Workers using WebAssembly. You can check the Network tab
+          yourself while processing a sensitive file.
+        </p>
+      </div>
+
+      <div class="min-w-0 lg:col-span-7 rounded-md border border-hairline bg-surface p-5 sm:p-6">
+        <ol class="divide-y divide-hairline">
+          {
+            verifySteps.map((step, i) => (
+              <li class="grid grid-cols-[1.75rem_1fr] gap-2 py-2.5 first:pt-0 last:pb-0 text-sm text-ink">
+                <span class="text-xs font-semibold text-seal tabular-nums pt-0.5">{i + 1}.</span>
+                <span>{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <pre class="mt-4 overflow-x-auto rounded-xs border border-hairline bg-canvas p-3 font-mono text-xs text-ink-muted">file bytes transmitted to remote servers: 0 KB
+execution context: local browser WebAssembly worker</pre>
+      </div>
+    </div>
+  </section>
+
+  <GlobalFaq lang="en" />
+</Base>

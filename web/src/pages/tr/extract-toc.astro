@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { extractTocCopy } from '../../i18n/toolCopy';
+import { ExtractTocShell } from '../../components/ExtractTocShell';
+import { tr } from '../../i18n/tr';
+
+const copy = extractTocCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ExtractTocShell client:load t={tr} />
+</ToolPage>

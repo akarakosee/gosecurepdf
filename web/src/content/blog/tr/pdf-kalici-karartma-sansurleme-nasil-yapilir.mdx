@@ -1,0 +1,70 @@
+---
+title: "PDF kalıcı karartma ve sansürleme nasıl yapılır (yüklemesiz)"
+description: "PDF üzerine siyah dikdörtgen çizmenin gizli metni neden sızdırdığını, 150 DPI piksel tabanlı kalıcı karartmanın nasıl çalıştığını ve çıktıyı nasıl doğrulayacağınızı öğrenin."
+pubDate: 2026-12-20
+alternateSlug: "how-to-permanently-redact-pdf-without-uploading"
+tags: ["pdf karartma", "pdf sansürleme", "kalıcı karartma", "gizli bilgi silme"]
+---
+import { RedactShell } from '../../../components/RedactShell';
+import { tr } from '../../../i18n/tr';
+
+Bir PDF dosyasını sunucuya yüklemeden kalıcı olarak karartmak için yalnızca siyah dikdörtgen eklemek yeterli değildir; bu yöntem alttaki metni kopyalanabilir ve aranabilir bırakır. Aşağıdaki [PDF'te Alan Karart](/tr/redact-pdf) aracı her sayfayı 150 DPI çözünürlükte görsele dönüştürür, seçili pikselleri siyahla ezer ve orijinal metin katmanı ile belge bilgilerini içermeyen yeni bir PDF üretir.
+
+## Siyah kutu çizmek neden gizli metni sızdırır?
+
+Pek çok kişi T.C. kimlik numarası, IBAN, telefon veya adres gizlemek için standart bir PDF düzenleyicide yazının üzerine siyah bir şekil ya da çizim ekler. Ekranda bakıldığında bilgi kaybolmuş gibi görünür.
+
+Ancak PDF dosya yapısında hiçbir veri silinmemiştir. Belge iki ayrı katman tutmaya devam eder: altta orijinal metin komutları, üstte ise yalnızca siyah bir kutu. Dosyayı alan kişi şunları kolayca yapabilir:
+
+- Fareyle siyah alanın üzerinden seçim yapıp Ctrl+C ile kopyalayarak gizli metni Not Defteri'ne yapıştırabilir.
+- Ctrl+F veya Cmd+F ile karartılan kelimeyi ya da numarayı aratıp bulabilir.
+- Bir metin çıkarma aracıyla dosya içindeki tüm gizli metin akışını okuyabilir.
+
+## Üst katman kutu vs 150 DPI piksel tabanlı kalıcı karartma
+
+Temel fark, orijinal PDF nesnelerinin çıktı dosyasında yaşayıp yaşamadığıdır.
+
+| Özellik | Siyah dikdörtgen (üst katman) | 150 DPI piksel tabanlı karartma |
+| --- | --- | --- |
+| Karartılan alandaki orijinal metin | Dosyada kalır ve kopyalanabilir | Yok edilir; yerine siyah RGB pikseller yazılır |
+| Ctrl+F / Cmd+F ile gizli metin arama | Kutu altındaki eşleşmeleri bulur | Hiçbir sayfada seçilebilir metin kalmaz |
+| Açıklamalar, ek dosyalar ve OCR katmanı | Çoğu zaman korunur | Yeni sıfır PDF oluşturulduğu için taşınmaz |
+| Belge bilgileri (yazar, başlık, geçmiş) | Çoğu zaman korunur | Çıktı dosyasına kopyalanmaz |
+| Metin keskinliği ve dosya boyutu | Vektör metin korunur | Tüm sayfalar 150 DPI PNG görsel olarak kaydedilir |
+
+GoSecurePDF üzerinde karartma işlemi tarayıcınızda WebAssembly ile çalışır. İşlem her sayfayı (işaret koymadığınız sayfalar dahil) 150 DPI çözünürlükte bir RGB piksel haritasına çevirir. İşaretlediğiniz alanların (1 piksel güvenlik payıyla) RGB değerlerini sıfırlayıp PNG olarak kodlar ve sıfırdan oluşturulan yeni bir PDF belgesine yerleştirir. Eski içerik akışları, OCR katmanları, küçük resimler, ekler, açıklamalar ve üst veriler çıktıya hiç kopyalanmaz.
+
+## PDF dosyasını tarayıcınızda karartın
+
+Dosyanızı aşağıya bırakın, sayfalar arasında gezinerek gizlenecek alanları çizin ve karartmayı yerel olarak uygulayın.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <RedactShell client:only="react" t={tr} />
+</div>
+
+### Dışa aktarmadan önce bilmeniz gerekenler
+
+- **Tüm sayfalar görsele dönüşür:** Dosyada hiçbir gizli metin akışının kalmaması için çıktıdaki her sayfa 150 DPI görsel olarak kaydedilir. Metinler artık seçilemez ve yalnızca metin içeren bir PDF'e göre dosya boyutu büyüyebilir.
+- **Otomatik karartma hukuki garanti değildir:** [PDF Metnini Otomatik Karart](/tr/auto-redact) aracı yalnızca seçilebilir metin katmanını tarar. Taranmış fotoğrafların, el yazısının veya kaşelerin içindeki yazıları göremez. Hassas bir belgeyi paylaşmadan önce her sayfayı tek tek gözle kontrol edin.
+
+## Karartma sonrası adım adım doğrulama testi
+
+Ekranda siyah kutu görmek tek başına yeterli değildir. İndirdiğiniz dosyayı dört kısa adımla doğrulayın:
+
+1. **Kopyala-yapıştır testi:** Karartılan PDF'i açın, siyah kutuların üzerinden seçim yapın (veya Ctrl+A / Cmd+A), kopyalayıp düz bir metin düzenleyiciye yapıştırın. Hiçbir karakter gelmemelidir.
+2. **Arama testi:** Ctrl+F (macOS için Cmd+F) ile kapattığınız bir kelimeyi veya numarayı aratın. Sonuç sıfır olmalıdır.
+3. **Metin çıkarma testi:** Çıktı dosyasını [PDF'ten Metin Çıkar](/tr/extract-text) aracına bırakarak içeride gömülü bir metin katmanı kalmadığını kontrol edin.
+4. **Yakınlaştırma kontrolü:** Her sayfayı %200 yakınlaştırıp harf uçlarının veya kenarların siyah kutu dışına taşmadığından emin olun.
+
+Amacınız sayfaları görsele çevirmeden yalnızca yazar veya başlık gibi belge özelliklerini temizlemekse [PDF Belge Bilgilerini Temizle](/tr/sanitize-pdf) aracını kullanın.
+
+## Sık sorulan sorular
+
+### Karartma sırasında PDF sunucuya yüklenir mi?
+Hayır. Sayfaların görsele dönüştürülmesi, piksellerin sıfırlanması ve yeni PDF'in oluşturulması WebAssembly ile tamamen tarayıcınızda yapılır. Dosyayı eklemeden önce DevTools Ağ sekmesini açarak 0 KB aktarım yapıldığını doğrulayabilirsiniz.
+
+### Piksel tabanlı karartma sonradan geri alınabilir mi?
+Hayır. İşaretli alandaki RGB piksel değerleri PNG oluşturulmadan önce doğrudan sıfırlandığı için siyah alanın altında soyulabilecek bir metin katmanı veya gizli görüntü parçası kalmaz.
+
+### İşaretlenmeyen sayfalar da neden görsele çevriliyor?
+Tüm sayfaların yeniden üretilmesi; sayfa dışına taşmış gizli metinlerin, gömülü yazı tiplerinin, eski düzenleme kayıtlarının, görünmez OCR katmanlarının ve unutulmuş açıklamaların yeni dosyaya sızmasını önler.

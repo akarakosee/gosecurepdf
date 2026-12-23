@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { extractUrlsCopy } from '../i18n/toolCopy';
+import { ExtractUrlsShell } from '../components/ExtractUrlsShell';
+
+const copy = extractUrlsCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · LINKS" {...copy}>
+  <ExtractUrlsShell client:load />
+</ToolPage>

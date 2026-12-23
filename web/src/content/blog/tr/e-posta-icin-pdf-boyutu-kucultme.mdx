@@ -1,0 +1,33 @@
+---
+title: "E-posta için PDF boyutu küçültme"
+description: "Büyük PDF dosyalarınızı sunucuya yüklemeden tarayıcınızda küçülterek 20 MB ve 25 MB e-posta ek sınırlarına uydurun."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "how-to-compress-pdf-for-email-free"
+tags: ["pdf küçültme", "pdf boyut küçültme", "pdf sıkıştırma"]
+---
+import { CompressShell } from '../../../components/CompressShell';
+import { tr } from '../../../i18n/tr';
+
+Gmail ve Outlook'un 20 MB ile 25 MB arasındaki ek sınırlarına uymak için PDF dosyalarınızı sunucuya yüklemeden doğrudan tarayıcınızda küçültebilirsiniz. Belgeyi aşağıdaki [PDF Küçült](/tr/compress-pdf) aracına bırakın; WebAssembly motoru dosya içindeki görselleri yeniden kodlayarak ve gereksiz nesneleri ayıklayarak boyutu cihazınızda düşürür.
+
+## PDF dosyanızı yerel olarak küçültün
+
+Kimlik fotokopisi, fatura veya sözleşme gibi belgeleri küçültmek için başka bir sunucuya göndermeniz gerekmez. Aşağıdaki kutuya dosyanızı bırakıp tarayıcı belleğinde işleyebilirsiniz.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <CompressShell client:only="react" t={tr} />
+</div>
+
+### PDF dosyaları neden büyür?
+1. **Sıkıştırılmamış görseller:** Tarayıcılar sayfaları çoğu zaman yüksek çözünürlüklü büyük görseller olarak kaydeder.
+2. **Gömülü yazı tipleri:** Bazı programlar yalnızca birkaç karakter kullanılsa bile tüm font ailesini dosyaya ekler.
+3. **Eski düzenleme kayıtları:** Art arda yapılan değişiklikler dosya içinde kullanılmayan nesneler bırakabilir.
+
+### Araç ne yapar?
+WebAssembly motoru yerel olarak şunları uygular:
+- Gereğinden büyük görselleri yeniden kodlayarak ekran ve paylaşım için uygun çözünürlüğe düşürür.
+- Kullanılmayan ve yinelenen PDF nesnelerini temizler, içerik akışlarını sadeleştirir.
+- Metinleri ve vektörel çizimleri görsele çevirmek yerine okunabilir tutar.
+
+İşlem kendi cihazınızda yapıldığı için günlük kota, filigran veya abonelik duvarı yoktur. Göndermeden önce yazar ve başlık gibi belge bilgilerini temizlemek isterseniz [PDF Belge Bilgilerini Temizle](/tr/sanitize-pdf) aracını kullanabilirsiniz.

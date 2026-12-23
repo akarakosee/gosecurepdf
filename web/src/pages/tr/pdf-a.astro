@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { PdfAShell } from '../../components/PdfAShell';
+import { pdfaCopy } from '../../i18n/toolCopy';
+import { tr } from '../../i18n/tr';
+
+const copy = pdfaCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <PdfAShell client:load t={tr} />
+</ToolPage>

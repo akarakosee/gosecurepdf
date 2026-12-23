@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { BatesShell } from '../components/BatesShell';
+import { batesCopy } from '../i18n/toolCopy';
+
+const copy = batesCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="UTILITY · BATES" {...batesCopy.en}>
+  <BatesShell client:load />
+</ToolPage>

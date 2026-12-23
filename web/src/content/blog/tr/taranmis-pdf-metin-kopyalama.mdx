@@ -1,0 +1,32 @@
+---
+title: "PDF'ten metin çıkarma ve kopyalama (ücretsiz)"
+description: "Kopyala-yapıştır sırasında bozulan PDF belgelerinden metni sunucuya yüklemeden tarayıcınızda temiz şekilde çıkarın."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "extract-text-from-scanned-pdf-free"
+tags: ["pdf yazı kopyalama", "taranmış pdf metin kopyalama", "pdf'ten text alma"]
+---
+import { ExtractShell } from '../../../components/ExtractShell';
+import { tr } from '../../../i18n/tr';
+
+Bir PDF'ten metin kopyalamadan önce dosyanın seçilebilir metin katmanı içerip içermediğini kontrol edin. Gömülü metni bulunan dosyalar için aşağıdaki [PDF'ten Metin Çıkar](/tr/extract-text) aracı doğrudan TXT çıktısı verir. Belgeniz metin katmanı olmayan düz bir tarama ise bunun yerine [PDF'ten OCR ile Metin Çıkar](/tr/ocr-pdf) aracını kullanın.
+
+## Metni yerel olarak çıkarın
+
+Dosyanızı sunucuya yüklemeden doğrudan tarayıcınızda işlemek için aşağıdaki alana bırakın.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <ExtractShell client:only="react" t={tr} />
+</div>
+
+### Kopyalayınca yazılar neden bozuluyor?
+Bozuk karakterler genellikle Unicode eşlemesi eksik gömülü yazı tiplerinden kaynaklanır. PDF görüntüleyici harfin ekranda nasıl çizileceğini bilir; ancak o şeklin hangi standart karaktere karşılık geldiğini her zaman bilemez.
+
+Dosya yapısını doğrudan incelemek, manuel kopyala-yapıştır işlemine göre çoğu zaman daha düzgün sonuç verir.
+
+### Dijital PDF ve taranmış PDF farkı
+- **Dijital PDF (gömülü metinli):** Dosyanın içinde metin akışı hazırdır; [PDF'ten Metin Çıkar](/tr/extract-text) bu metni saniyeler içinde okur.
+- **Taranmış PDF (yalnızca görsel):** Her sayfa fotoğraftan oluşur. Türkçe ve İngilizce karakter tanıma için [PDF'ten OCR ile Metin Çıkar](/tr/ocr-pdf) aracını çalıştırın.
+
+### Çevrimdışı çalışma
+Gizli sözleşmelerinizi üçüncü taraf sunuculara göndermeniz gerekmez. Araç WebAssembly ile tarayıcınızda çalıştığı için sayfa yüklendikten sonra internet bağlantınız kesilse bile çalışmaya devam eder.

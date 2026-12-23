@@ -1,0 +1,12 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { GrayscaleShell } from '../components/GrayscaleShell';
+import { grayscaleCopy } from '../i18n/toolCopy';
+import { en } from '../i18n/en';
+
+const t = grayscaleCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EDIT · COLOR" {...grayscaleCopy.en}>
+  <GrayscaleShell client:load t={en} />
+</ToolPage>

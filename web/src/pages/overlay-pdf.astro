@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { overlayPdfCopy } from '../i18n/toolCopy';
+import { OverlayPdfShell } from '../components/OverlayPdfShell';
+
+const copy = overlayPdfCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EDIT · OVERLAY" {...copy}>
+  <OverlayPdfShell client:load />
+</ToolPage>

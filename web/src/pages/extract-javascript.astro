@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { extractJavascriptCopy } from '../i18n/toolCopy';
+import { ExtractJavascriptShell } from '../components/ExtractJavascriptShell';
+
+const copy = extractJavascriptCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · MALWARE" {...copy}>
+  <ExtractJavascriptShell client:load />
+</ToolPage>

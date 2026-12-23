@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { extractCopy } from '../../i18n/toolCopy';
+import { ExtractShell } from '../../components/ExtractShell';
+import { tr } from '../../i18n/tr';
+
+const copy = extractCopy.tr;
+---
+
+<ToolPage lang="tr" badgeLabel="ARAÇ · METİN AYIKLA" {...copy}>
+  <ExtractShell t={tr} client:load />
+</ToolPage>

@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { extractAttachmentsCopy } from '../i18n/toolCopy';
+import { ExtractAttachmentsShell } from '../components/ExtractAttachmentsShell';
+
+const copy = extractAttachmentsCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · FILES" {...copy}>
+  <ExtractAttachmentsShell client:load />
+</ToolPage>

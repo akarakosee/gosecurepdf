@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { unlockCopy } from '../../i18n/toolCopy';
+import { UnlockShell } from '../../components/UnlockShell';
+import { tr } from '../../i18n/tr';
+
+const copy = unlockCopy.tr;
+---
+
+<ToolPage lang="tr" badgeLabel="GÜVENLİK · KİLİT AÇ" {...copy}>
+  <UnlockShell t={tr} client:load />
+</ToolPage>

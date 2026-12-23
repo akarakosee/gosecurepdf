@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { pdfToWebpCopy } from '../../i18n/toolCopy';
+import { PdfToWebpShell } from '../../components/PdfToWebpShell';
+import { tr } from '../../i18n/tr';
+
+const copy = pdfToWebpCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <PdfToWebpShell client:load t={tr} />
+</ToolPage>

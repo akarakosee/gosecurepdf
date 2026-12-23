@@ -1,0 +1,89 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# macOS
+.DS_Store
+*.DS_Store
+
+# Installer output
+Output/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.zip
+
+.worktrees/
+
+# Local agent/tool state — not project source
+.agents/
+.claude/
+.planning/
+.superpowers/
+.tmp/
+graphify-out/
+.tokensave
+
+# Local scratch scripts, prompts, and lockfiles
+.tmp_*
+KIMI_PROMPT.md
+fix_*.js
+patch*.js
+patch*.py
+skills-lock.json
+AI_BUILD_PROMPT.md
+CLAUDE.md
+CLAUDE_CODE_PROMPT.md
+claude_code_devam_mesaji.txt
+strip_faq.js
+
+# Historical planning docs and ADRs
+ADR-*.md
+PRD-pdf-to-png.md
+SISTEM_TASARIMI.md
+SPIKE_SONUCLARI.md
+UI_UX_TASARIM.md
+WEB_PLANI.md
+docs/superpowers/
+docs/session-report-*.md
+
+# Web test PDFs, sample assets, and one-off scripts
+web/*.pdf
+web/public/*.pdf
+web/public/_headers
+web/public/ornek_*.png
+web/eng.traineddata
+web/extracted_*.ttf
+web/debug_*
+web/verify_*
+web/check_*
+web/test_*
+web/generate_*.mjs
+web/generate_seo_blogs.py
+web/create_*.mjs
+web/diff_*.mjs
+web/inspect_*.mjs
+web/append_*
+web/fix_*.mjs
+web/move_test_pdfs.mjs
+web/refactor_done*.mjs
+web/scaffold_*.mjs
+web/update_index*.mjs
+web/update_worker*.mjs
+web/high_fidelity_output.html
+web/sample_output.html

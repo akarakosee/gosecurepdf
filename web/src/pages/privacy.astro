@@ -1,0 +1,37 @@
+---
+import Prose from '../layouts/Prose.astro';
+---
+
+<Prose
+  title="Privacy Policy | GoSecurePDF"
+  description="How GoSecurePDF keeps PDF files on your device and what minimal cookieless analytics are collected."
+  h1="Privacy Policy"
+>
+  <p>Last updated: December 19, 2026</p>
+
+  <h2>Your files stay on your device</h2>
+  <p>
+    When you open, convert, merge, or edit a file with GoSecurePDF, <strong>0 KB of document data is uploaded</strong>. Every tool runs locally inside your browser using <strong>WebAssembly (WASM)</strong> and your device's memory. We do not operate file-processing servers, so we cannot access, view, store, or share your documents.
+  </p>
+  <p>
+    You can verify this directly: open your browser's DevTools Network tab before selecting a file. Most tools continue working if you disconnect after the page and its modules load in the active tab (no Service Worker is installed; OCR downloads language data on demand on first use), and no document bytes leave your device.
+  </p>
+
+  <h2>Analytics</h2>
+  <p>
+    This site uses only <strong>Vercel Web Analytics</strong> and <strong>Vercel Speed Insights</strong> to measure aggregate page views and loading performance. Both services are cookieless, do not track you across websites, and do not collect personal profiles or document contents.
+  </p>
+  <p>
+    GoSecurePDF does <strong>not</strong> use Google Analytics, does <strong>not</strong> run Google AdSense or display advertising, and does <strong>not</strong> set tracking cookies.
+  </p>
+
+  <h2>External links</h2>
+  <p>
+    If you follow our links to GitHub (<a href="https://github.com/akarakosee" target="_blank" rel="noopener noreferrer">github.com/akarakosee</a>) or LinkedIn (<a href="https://www.linkedin.com/in/ayberk-karakose/" target="_blank" rel="noopener noreferrer">linkedin.com/in/ayberk-karakose</a>), those platforms' own privacy policies apply. Emails sent to <a href="mailto:hello@gosecurepdf.com">hello@gosecurepdf.com</a> are forwarded to the maintainer's inbox solely to respond to your message and are never used for marketing.
+  </p>
+
+  <h2>Questions</h2>
+  <p>
+    Because no user accounts or document databases exist, we hold no personal document data to export or delete. For questions about this policy, visit the <a href="/contact">contact page</a>.
+  </p>
+</Prose>

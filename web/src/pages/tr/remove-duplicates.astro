@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { removeDuplicatesCopy } from '../../i18n/toolCopy';
+import { RemoveDuplicatesShell } from '../../components/RemoveDuplicatesShell';
+import { tr } from '../../i18n/tr';
+
+const copy = removeDuplicatesCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <RemoveDuplicatesShell client:load t={tr} />
+</ToolPage>

@@ -1,0 +1,71 @@
+---
+title: "Tarayıcıda çalışan PDF araçları vs bulut yükleme siteleri"
+description: "WebAssembly ile tarayıcıda çalışan yerel PDF araçları ile dosya yüklenen bulut sitelerinin gizlilik, KVKK/GDPR, çevrimdışı kullanım ve DevTools doğrulaması açısından karşılaştırması."
+pubDate: 2026-12-20
+alternateSlug: "private-client-side-pdf-tools-vs-cloud-upload-editors"
+tags: ["tarayıcıda pdf araçları", "güvenli pdf düzenleme", "kvkk pdf", "yüklemesiz pdf"]
+---
+import { CompressShell } from '../../../components/CompressShell';
+import { tr } from '../../../i18n/tr';
+
+Tarayıcıda çalışan PDF araçları belgelerinizi WebAssembly ve yerel Web Worker ile cihaz belleğinde işler; uzak sunucuya 0 KB dosya verisi gider. Bulut yükleme siteleri ise PDF'in tamamını işlemek için kendi sunucularına gönderir. Sözleşme, kimlik fotokopisi, maaş bordrosu veya banka dökümü gibi belgelerde yerel çalışma, üçüncü taraf veri aktarım riskini ortadan kaldırır.
+
+## Teknik karşılaştırma: yerel WebAssembly vs bulut siteleri
+
+Aşağıdaki tablo iki yaklaşımın dosya aktarımı, gizlilik ve performans sınırlarını yan yana özetler.
+
+| Özellik | Tarayıcıda çalışan (WebAssembly) araçlar | Bulut yüklemeli PDF siteleri |
+| --- | --- | --- |
+| Sunucuya yüklenen belge verisi | 0 KB (işlem yerel RAM içinde yapılır) | PDF boyutunun tamamı HTTPS ile gönderilir |
+| İşlemin çalıştığı ortam | Tarayıcı içindeki yerel Web Worker ve WASM | Sağlayıcının uzak sunucusu veya işlem kuyruğu |
+| KVKK / GDPR veri aktarımı riski | Dosya üçüncü taraf sunucuya çıkmaz | Sunucu konumu, geçici kayıtlar ve silme politikasına güvenmek gerekir |
+| Sayfa yüklendikten sonra çevrimdışı kullanım | Evet (HTML, JS ve WASM önbelleğe alındıktan sonra) | Hayır (yükleme ve indirme için aktif internet gerekir) |
+| Dosya boyutu ve günlük kota | Cihazın RAM ve tarayıcı bellek sınırıyla belirlenir | Çoğu zaman abonelik, günlük dosya sayısı veya ücretli limitlere bağlıdır |
+| İşlem hızı | Cihaz işlemcisine bağlıdır; yükleme beklemesi yoktur | İnternet yükleme hızı, sunucu yoğunluğu ve indirme süresine bağlıdır |
+| Kullanıcı tarafından doğrulama | DevTools Ağ sekmesinde dosya taşıyan POST/PUT isteği olmadığı görülür | Sunucu belleği, yedekler veya alt yükleniciler dışarıdan denetlenemez |
+
+## Bulut sitelerine belge yüklemek KVKK ve GDPR açısından neden risk yaratır?
+
+Bir çalışan kimlik görüntüsü, sağlık raporu veya imzalı sözleşmeyi çevrim içi bir PDF sitesine yüklediğinde kişisel veriler cihaz dışındaki bir sunucuya aktarılır. Site dosyaları bir saat içinde sildiğini söylese bile belge web sunucularından, geçici disk alanlarından ve sistem günlüklerinden geçer. KVKK ve GDPR kapsamında bu tür aktarımlar ayrıca veri işleyen ve yurt dışı aktarım değerlendirmesi gerektirir.
+
+Yerel çalışan bir araçta ise yalnızca uygulama kodları bir kez tarayıcınıza indirilir. PDF dosyası tarayıcı belleğinde kalır ve dışarı gönderilmez. Bu nedenle uzak sunucuda saklama veya silme süresini takip etmeniz gerekmez.
+
+## Yerel PDF aracını şimdi deneyin
+
+Aşağıdaki [PDF Küçült](/tr/compress-pdf) aracı doğrudan tarayıcınızda WebAssembly ile çalışır. Dosyanızı bırakmadan önce Geliştirici Araçları Ağ sekmesini açıp ağ trafiğini kendiniz izleyebilirsiniz.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <CompressShell client:only="react" t={tr} />
+</div>
+
+## 0 KB yüklemeyi DevTools ile doğrulama adımları
+
+Gizlilik ifadelerine yalnızca güvenmek yerine ağ trafiğini dört adımda kendiniz kontrol edin:
+
+1. F12 tuşuna (macOS için Cmd+Option+I) basın ve **Ağ (Network)** sekmesini açın.
+2. Temizle düğmesine basarak sayfanın ilk yüklenmesindeki kayıtları kaldırın.
+3. Yukarıdaki araca (veya [PDF Birleştir](/tr/merge-pdf) ya da [PDF'te Alan Karart](/tr/redact-pdf) aracına) yerel bir PDF bırakıp işlemi çalıştırın.
+4. Kayıt listesine bakın. Belge verinizi taşıyan hiçbir `POST` veya `PUT` isteği oluşmamalıdır.
+
+Daha kesin bir test için sayfa yüklendikten sonra Wi-Fi bağlantısını kapatın veya Ağ sekmesinden **Offline** seçeneğini açıp aynı işlemi tekrarlayın.
+
+## Yerel tarayıcı araçlarının gerçekçi sınırları
+
+Her işlem kendi cihazınızda yapıldığı için bazı doğal sınırlar vardır:
+
+- **Bellek sınırı:** Yüzlerce sayfalık çok büyük taramalar, sunucu kümelerine kıyasla tarayıcı sekmesi bellek sınırına daha çabuk ulaşabilir.
+- **İşlemci hızı:** OCR veya tüm sayfaları görsele çevirme gibi yoğun işler güncel bir bilgisayarda eski bir telefona göre daha hızlı biter.
+- **İlk yükleme boyutu:** Tarayıcı araçları yerel çalıştırmadan önce WebAssembly motorunu (örneğin MuPDF WASM) bir kez indirmelidir.
+
+Günlük birleştirme, bölme, küçültme, belge bilgisi temizleme ve karartma işlerinde yerel çalışma ek program kurmadan veri sızıntısı riskini azaltır. Tüm 75 araca [GoSecurePDF ana sayfasından](/tr) ulaşabilirsiniz.
+
+## Sık sorulan sorular
+
+### "0 KB yükleme" sitenin hiç ağ isteği yapmadığı anlamına mı gelir?
+Hayır. Uygulamayı açmak için tarayıcınız HTML, betik, stil ve WebAssembly dosyalarını sunucudan indirir. 0 KB yükleme, seçtiğiniz PDF dosyasının içeriğinin hiçbir zaman uzak sunucuya gönderilmediğini ifade eder.
+
+### Yerel PDF aracı kullanmak tek başına yasal uyum sağlar mı?
+Dosyalarınızı üçüncü taraf sunuculara göndermemek veri aktarımı riskini baştan engeller. Yine de kurumsal veya yasal yükümlülükler içeren süreçlerde bilgi güvenliği ve hukuk biriminizin onayını almanız gerekir.
+
+### Bulut düzenleyiciler ne zaman hâlâ mantıklıdır?
+Hassas veri içermeyen herkese açık dosyalarda çoklu kullanıcı ortak çalışması, paylaşılan bulut bağlantısı veya cihaz belleğini aşan dev arşivler üzerinde toplu sunucu işlemi gerekiyorsa bulut araçları tercih edilebilir.

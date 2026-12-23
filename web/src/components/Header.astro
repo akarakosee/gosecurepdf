@@ -1,0 +1,918 @@
+---
+import BrandMark from './BrandMark.astro';
+import { TOOL_CATEGORIES, TOOLS } from '../data/tools';
+
+interface Props {
+  lang: 'en' | 'tr';
+  alternateHref?: string | null;
+}
+const { lang, alternateHref } = Astro.props;
+const path = Astro.url.pathname;
+const normalizedPath = path.replace(/\/+$/, '') || '/';
+const enPath = normalizedPath.replace(/^\/tr(\/|$)/, '/') || '/';
+const trPath = enPath === '/' ? '/tr' : `/tr${enPath}`;
+const normalizeAlt = (href: string) => {
+  if (/^https?:\/\//.test(href)) {
+    const u = new URL(href);
+    const p = u.pathname === '/' ? '/' : u.pathname.replace(/\/+$/, '');
+    return `${u.origin}${p}`;
+  }
+  const clean = href.replace(/\/+$/, '');
+  return clean || '/';
+};
+const otherHref =
+  typeof alternateHref === 'string'
+    ? normalizeAlt(alternateHref)
+    : alternateHref === null
+      ? lang === 'tr'
+        ? '/'
+        : '/tr'
+      : lang === 'tr'
+        ? enPath
+        : trPath;
+const homeHref = lang === 'tr' ? '/tr' : '/';
+const toolsHref = lang === 'tr' ? '/tr#tools' : '/#tools';
+const prefix = lang === 'tr' ? '/tr' : '';
+
+const featuredLinks =
+  lang === 'tr'
+    ? [
+        { label: 'Birleştir', href: `${prefix}/merge-pdf`, xlOnly: false },
+        { label: 'Böl', href: `${prefix}/split-pdf`, xlOnly: false },
+        { label: "Küçült", href: `${prefix}/compress-pdf`, xlOnly: false },
+        { label: "PDF'ten PNG'ye", href: `${prefix}/pdf-to-png`, xlOnly: true },
+        { label: 'İmzala', href: `${prefix}/sign-pdf`, xlOnly: true },
+      ]
+    : [
+        { label: 'Merge', href: `${prefix}/merge-pdf`, xlOnly: false },
+        { label: 'Split', href: `${prefix}/split-pdf`, xlOnly: false },
+        { label: 'Compress', href: `${prefix}/compress-pdf`, xlOnly: false },
+        { label: 'PDF to PNG', href: `${prefix}/pdf-to-png`, xlOnly: true },
+        { label: 'Sign', href: `${prefix}/sign-pdf`, xlOnly: true },
+      ];
+
+const t = {
+  en: {
+    homeLabel: 'GoSecurePDF home',
+    tools: 'All Tools',
+    allToolsCount: `All ${TOOLS.length} Tools`,
+    search: 'Search tools',
+    theme: 'Toggle color theme',
+    themeShort: 'Theme',
+    otherLang: 'Türkçe',
+    otherHref,
+    more: 'Menu',
+    closeMenu: 'Close menu',
+    guides: 'Guides',
+    about: 'About',
+    privacy: 'Privacy',
+    contact: 'Contact',
+    paletteTitle: 'Quick tool search',
+    paletteLabel: 'Filter tools',
+    palettePlaceholder: 'Type a tool name or format...',
+    paletteHint: 'Arrow keys to move, Enter to open, Esc to close.',
+    paletteClose: 'Close search',
+    paletteEmpty: 'No matching tools found.',
+    paletteLoading: 'Loading tools...',
+    paletteError: 'Could not load tools list. Try again.',
+  },
+  tr: {
+    homeLabel: 'GoSecurePDF ana sayfa',
+    tools: 'Tüm Araçlar',
+    allToolsCount: `Tüm ${TOOLS.length} Araç`,
+    search: 'Araç ara',
+    theme: 'Renk temasını değiştir',
+    themeShort: 'Tema',
+    otherLang: 'English',
+    otherHref,
+    more: 'Menü',
+    closeMenu: 'Menüyü kapat',
+    guides: 'Rehber',
+    about: 'Hakkında',
+    privacy: 'Gizlilik',
+    contact: 'İletişim',
+    paletteTitle: 'Hızlı araç arama',
+    paletteLabel: 'Araç filtrele',
+    palettePlaceholder: 'Araç adı veya biçim yazın...',
+    paletteHint: 'Ok tuşlarıyla seçin, Enter ile açın, Esc ile kapatın.',
+    paletteClose: 'Aramayı kapat',
+    paletteEmpty: 'Eşleşen araç bulunamadı.',
+    paletteLoading: 'Araçlar yükleniyor...',
+    paletteError: 'Araç listesi yüklenemedi. Tekrar deneyin.',
+  },
+}[lang];
+
+const drawerCategories = TOOL_CATEGORIES.map((category) => ({
+  id: category.id,
+  name: category[lang].name,
+  count: TOOLS.filter((tool) => tool.category === category.id).length,
+}));
+
+const utilityLinks = [
+  { label: t.guides, href: `${prefix}/blog` },
+  { label: t.about, href: `${prefix}/about` },
+  { label: t.privacy, href: `${prefix}/privacy` },
+  { label: t.contact, href: `${prefix}/contact` },
+];
+
+const focusRing =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas';
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-hairline bg-surface md:static">
+  <div class="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-6 md:h-14 md:gap-4">
+    <div class="flex min-w-0 items-center gap-1.5 md:gap-6">
+      <button
+        type="button"
+        data-mobile-menu-open
+        aria-label={t.more}
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        class={`-ml-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-ink transition-colors duration-150 hover:bg-buff/30 md:hidden ${focusRing}`}
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+      <a
+        href={homeHref}
+        aria-label={t.homeLabel}
+        class={`flex min-h-11 min-w-0 items-center gap-2 rounded-sm font-sans text-[17px] font-semibold tracking-[-0.025em] text-ink md:gap-2.5 md:text-lg ${focusRing}`}
+      >
+        <BrandMark size={32} class="h-8 w-8 md:h-10 md:w-10" />
+        <span class="whitespace-nowrap">GoSecurePDF</span>
+      </a>
+
+      <nav aria-label={lang === 'tr' ? 'Ana gezinme' : 'Primary navigation'} class="hidden items-center gap-0.5 md:flex">
+        {featuredLinks.map((item) => {
+          const isActive = normalizedPath === item.href;
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              class={`${item.xlOnly ? 'hidden xl:inline-flex' : 'inline-flex'} h-9 items-center whitespace-nowrap rounded-sm px-2.5 text-sm font-medium transition-colors duration-150 ${focusRing} ${
+                isActive ? 'bg-buff/30 text-seal' : 'text-ink-muted hover:bg-buff/30 hover:text-ink'
+              }`}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+        <a
+          href={toolsHref}
+          class={`inline-flex h-9 items-center whitespace-nowrap rounded-sm px-2.5 text-sm font-medium transition-colors duration-150 ${focusRing} ${
+            normalizedPath === '/' || normalizedPath === '/tr'
+              ? 'bg-buff/30 text-seal'
+              : 'text-ink-muted hover:bg-buff/30 hover:text-ink'
+          }`}
+        >
+          {t.tools}
+        </a>
+      </nav>
+    </div>
+
+    <div class="hidden items-center gap-1.5 md:flex">
+      <button
+        type="button"
+        data-open-command-palette
+        data-fallback-href={toolsHref}
+        aria-label={t.search}
+        class={`inline-flex h-9 items-center gap-2 rounded-sm border border-hairline bg-canvas px-2.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:border-seal hover:text-ink ${focusRing}`}
+      >
+        <svg
+          class="h-3.5 w-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <span>{t.search}</span>
+      </button>
+
+      <a
+        href={t.otherHref}
+        class={`flex h-10 min-w-10 items-center justify-center rounded-sm px-2.5 text-xs font-medium text-ink-muted transition-colors duration-150 hover:text-ink ${focusRing}`}
+      >
+        {t.otherLang}
+      </a>
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label={t.theme}
+        class={`flex h-10 w-10 items-center justify-center rounded-sm text-ink-muted transition-colors duration-150 hover:text-ink ${focusRing}`}
+      >
+        <svg
+          class="hidden h-4 w-4 dark:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg
+          class="h-4 w-4 dark:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-0.5 md:hidden">
+      <button
+        type="button"
+        data-open-command-palette
+        data-fallback-href={toolsHref}
+        aria-label={t.search}
+        class={`flex h-11 w-11 items-center justify-center rounded-sm text-ink-muted transition-colors duration-150 hover:bg-buff/30 hover:text-ink ${focusRing}`}
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label={t.theme}
+        class={`flex h-11 w-11 items-center justify-center rounded-sm text-ink-muted transition-colors duration-150 hover:bg-buff/30 hover:text-ink ${focusRing}`}
+      >
+        <svg
+          class="hidden h-5 w-5 dark:block"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg
+          class="h-5 w-5 dark:hidden"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <dialog
+    id="mobile-nav-drawer"
+    class="mobile-nav-dialog md:hidden"
+    aria-label={lang === 'tr' ? 'Gezinme menüsü' : 'Navigation menu'}
+  >
+    <div class="sticky top-0 z-10 flex h-[60px] items-center justify-between border-b border-hairline bg-surface px-3">
+      <a
+        href={homeHref}
+        aria-label={t.homeLabel}
+        class={`flex min-h-11 items-center gap-2 rounded-sm font-sans text-[17px] font-semibold tracking-[-0.025em] text-ink ${focusRing}`}
+      >
+        <BrandMark size={32} class="h-8 w-8" />
+        <span class="whitespace-nowrap">GoSecurePDF</span>
+      </a>
+      <button
+        type="button"
+        data-mobile-menu-close
+        aria-label={t.closeMenu}
+        autofocus
+        class={`flex h-11 w-11 items-center justify-center rounded-sm text-ink transition-colors duration-150 hover:bg-buff/30 ${focusRing}`}
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="h-[calc(100dvh-60px)] space-y-4 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+      <div class="space-y-2">
+        <button
+          type="button"
+          data-open-command-palette
+          data-fallback-href={toolsHref}
+          class={`flex min-h-11 w-full items-center gap-2.5 rounded-sm border border-hairline bg-canvas px-3.5 text-sm font-medium text-ink-muted transition-colors duration-150 hover:border-seal hover:text-ink ${focusRing}`}
+        >
+          <svg
+            class="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>{t.search}</span>
+        </button>
+
+        <a
+          href={toolsHref}
+          class={`flex min-h-11 w-full items-center justify-between rounded-sm border border-hairline bg-canvas px-3.5 text-sm font-semibold text-ink transition-colors duration-150 hover:border-seal hover:text-seal ${focusRing}`}
+        >
+          <span>{t.allToolsCount}</span>
+          <svg
+            class="h-4 w-4 shrink-0 text-ink-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a
+            href={t.otherHref}
+            class={`flex min-h-11 items-center justify-center rounded-sm border border-hairline bg-canvas px-3 text-sm font-medium text-ink transition-colors duration-150 hover:border-seal ${focusRing}`}
+          >
+            {t.otherLang}
+          </a>
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label={t.theme}
+            class={`flex min-h-11 items-center justify-center gap-2 rounded-sm border border-hairline bg-canvas px-3 text-sm font-medium text-ink transition-colors duration-150 hover:border-seal ${focusRing}`}
+          >
+            <svg
+              class="hidden h-4 w-4 shrink-0 dark:block"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg
+              class="h-4 w-4 shrink-0 dark:hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span>{t.themeShort}</span>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label={lang === 'tr' ? 'Araç kategorileri' : 'Tool categories'} class="divide-y divide-hairline rounded-sm border border-hairline bg-canvas/50">
+        {drawerCategories.map((category) => (
+          <div>
+            <button
+              type="button"
+              data-drawer-cat={category.id}
+              aria-expanded="false"
+              aria-controls={`drawer-cat-panel-${category.id}`}
+              class={`flex min-h-11 w-full items-center justify-between gap-2 px-3.5 text-left text-sm font-semibold text-ink transition-colors duration-150 hover:bg-buff/30 hover:text-seal ${focusRing}`}
+            >
+              <span class="min-w-0 truncate">{category.name}</span>
+              <span class="flex shrink-0 items-center gap-2">
+                <span class="rounded-xs bg-buff/50 px-1.5 py-0.5 text-[11px] font-medium text-ink-muted tabular-nums">
+                  {category.count}
+                </span>
+                <svg
+                  data-drawer-chevron
+                  class="h-4 w-4 text-ink-muted transition-transform duration-150"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </span>
+            </button>
+            <ul
+              id={`drawer-cat-panel-${category.id}`}
+              hidden
+              class="space-y-0.5 border-t border-hairline bg-surface px-2 py-1.5"
+            ></ul>
+          </div>
+        ))}
+      </nav>
+
+      <div class="border-t border-hairline pt-4">
+        <nav aria-label={lang === 'tr' ? 'Sayfa bağlantıları' : 'Site links'} class="grid grid-cols-2 gap-1">
+          {utilityLinks.map((item) => {
+            const isActive = normalizedPath === item.href;
+            return (
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class={`flex min-h-11 items-center rounded-sm px-3 text-sm font-medium transition-colors duration-150 ${focusRing} ${
+                  isActive
+                    ? 'border-l-2 border-seal bg-buff/30 font-semibold text-seal'
+                    : 'text-ink-muted hover:bg-buff/30 hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog
+    id="global-search-dialog"
+    class="global-search-dialog mt-4 mx-auto sm:m-auto w-[calc(100vw-24px)] sm:w-[min(92vw,36rem)] overflow-hidden rounded-lg border border-hairline bg-surface p-0 text-ink shadow-lg"
+    data-lang={lang}
+    data-empty-text={t.paletteEmpty}
+    data-loading-text={t.paletteLoading}
+    data-error-text={t.paletteError}
+    aria-label={t.paletteTitle}
+  >
+    <div class="flex flex-col">
+      <div class="flex items-center gap-2 border-b border-hairline px-3.5 py-2 sm:px-4">
+        <svg
+          class="h-4 w-4 shrink-0 text-ink-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <label for="global-search-input" class="sr-only">
+          {t.paletteLabel}
+        </label>
+        <input
+          id="global-search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={t.palettePlaceholder}
+          class={`min-h-11 w-full rounded-sm bg-transparent px-1 text-base text-ink placeholder:text-ink-muted sm:text-sm ${focusRing}`}
+        />
+        <button
+          type="button"
+          data-search-close
+          aria-label={t.paletteClose}
+          class={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-muted transition-colors duration-150 hover:bg-buff/30 hover:text-ink ${focusRing}`}
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <ul
+        id="global-search-results"
+        role="listbox"
+        aria-label={t.paletteTitle}
+        class="max-h-[65dvh] divide-y divide-hairline overflow-y-auto sm:max-h-80"
+      ></ul>
+
+      <p
+        id="global-search-status"
+        role="status"
+        class="hidden px-4 py-6 text-center text-sm text-ink-muted"
+      ></p>
+
+      <div class="border-t border-hairline bg-canvas/60 px-4 py-2 text-[11px] text-ink-muted">
+        {t.paletteHint}
+      </div>
+    </div>
+  </dialog>
+</header>
+
+<script>
+  interface IndexTool {
+    slug: string;
+    category: string;
+    core?: boolean;
+    keywords: string[];
+    en: { name: string; summary: string };
+    tr: { name: string; summary: string };
+  }
+
+  interface ToolsIndex {
+    categories: Array<{
+      id: string;
+      en: { name: string; shortName: string };
+      tr: { name: string; shortName: string };
+    }>;
+    tools: IndexTool[];
+  }
+
+  const drawer = document.getElementById('mobile-nav-drawer') as HTMLDialogElement | null;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-close]');
+
+  const searchDialog = document.getElementById('global-search-dialog') as HTMLDialogElement | null;
+  const searchInput = document.getElementById('global-search-input') as HTMLInputElement | null;
+  const searchResults = document.getElementById('global-search-results') as HTMLUListElement | null;
+  const searchStatus = document.getElementById('global-search-status') as HTMLParagraphElement | null;
+  const searchCloseBtn = searchDialog?.querySelector<HTMLButtonElement>('[data-search-close]') ?? null;
+
+  const lang: 'en' | 'tr' = searchDialog?.dataset.lang === 'tr' ? 'tr' : 'en';
+  const otherLang: 'en' | 'tr' = lang === 'tr' ? 'en' : 'tr';
+  const emptyText = searchDialog?.dataset.emptyText ?? 'No matching tools found.';
+  const loadingText = searchDialog?.dataset.loadingText ?? 'Loading tools...';
+  const errorText = searchDialog?.dataset.errorText ?? 'Could not load tools list. Try again.';
+
+  const getHref = (slug: string) => (lang === 'tr' ? `/tr/${slug}` : `/${slug}`);
+  const normalizedCurrentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+
+  const normalizeText = (value: string) =>
+    value
+      .replace(/İ/g, 'i')
+      .toLowerCase()
+      .replace(/ı/g, 'i')
+      .replace(/ş/g, 's')
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ö/g, 'o')
+      .replace(/ç/g, 'c')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+  let indexPromise: Promise<ToolsIndex> | null = null;
+  let cachedIndex: ToolsIndex | null = null;
+  let activeMatches: IndexTool[] = [];
+  let activeIdx = 0;
+
+  const loadToolsIndex = (): Promise<ToolsIndex> => {
+    if (cachedIndex) return Promise.resolve(cachedIndex);
+    if (!indexPromise) {
+      indexPromise = fetch('/tools-index.json')
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<ToolsIndex>;
+        })
+        .then((data) => {
+          cachedIndex = data;
+          return data;
+        })
+        .catch((err) => {
+          indexPromise = null;
+          throw err;
+        });
+    }
+    return indexPromise;
+  };
+
+  const setStatus = (msg: string | null) => {
+    if (!searchStatus || !searchResults) return;
+    if (msg) {
+      searchStatus.textContent = msg;
+      searchStatus.classList.remove('hidden');
+      searchResults.classList.add('hidden');
+    } else {
+      searchStatus.classList.add('hidden');
+      searchResults.classList.remove('hidden');
+    }
+  };
+
+  const updateActiveRow = () => {
+    if (!searchResults) return;
+    const links = searchResults.querySelectorAll<HTMLAnchorElement>('a[data-search-idx]');
+    links.forEach((link, idx) => {
+      const selected = idx === activeIdx;
+      link.setAttribute('aria-selected', selected ? 'true' : 'false');
+      link.classList.toggle('bg-buff/40', selected);
+      link.classList.toggle('text-seal', selected);
+      if (selected) {
+        link.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  };
+
+  const renderSearchResults = (query: string) => {
+    if (!searchResults || !cachedIndex) return;
+    const nq = normalizeText(query.trim());
+    const matches = nq
+      ? cachedIndex.tools.filter((tool) => {
+          const local = tool[lang];
+          const other = tool[otherLang];
+          const haystack = normalizeText(
+            `${local.name} ${local.summary} ${other.name} ${tool.slug.replace(/-/g, ' ')} ${tool.keywords.join(' ')}`,
+          );
+          return nq.split(/\s+/).every((part) => haystack.includes(part));
+        })
+      : cachedIndex.tools.filter((tool) => tool.core).slice(0, 8);
+
+    activeMatches = matches;
+    activeIdx = 0;
+    searchResults.replaceChildren();
+
+    if (matches.length === 0) {
+      setStatus(emptyText);
+      return;
+    }
+
+    setStatus(null);
+    const frag = document.createDocumentFragment();
+    matches.forEach((tool, idx) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'presentation');
+
+      const a = document.createElement('a');
+      a.href = getHref(tool.slug);
+      a.setAttribute('role', 'option');
+      a.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      a.dataset.searchIdx = String(idx);
+      a.className =
+        'flex min-h-12 flex-col justify-center px-4 py-2.5 text-sm transition-colors duration-150 hover:bg-buff/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-seal';
+      if (idx === 0) {
+        a.classList.add('bg-buff/40', 'text-seal');
+      }
+
+      const name = document.createElement('span');
+      name.className = 'font-semibold leading-snug text-ink';
+      name.textContent = tool[lang].name;
+
+      const summary = document.createElement('span');
+      summary.className = 'mt-0.5 line-clamp-1 text-xs text-ink-muted';
+      summary.textContent = tool[lang].summary;
+
+      a.append(name, summary);
+      a.addEventListener('pointerenter', () => {
+        activeIdx = idx;
+        updateActiveRow();
+      });
+      a.addEventListener('click', () => {
+        if (searchDialog?.open) searchDialog.close();
+      });
+
+      li.appendChild(a);
+      frag.appendChild(li);
+    });
+
+    searchResults.appendChild(frag);
+  };
+
+  const openSearch = () => {
+    if (!searchDialog || typeof searchDialog.showModal !== 'function') return;
+    if (drawer?.open) drawer.close();
+
+    if (searchInput) searchInput.value = '';
+    activeIdx = 0;
+
+    if (!searchDialog.open) {
+      searchDialog.showModal();
+    }
+    requestAnimationFrame(() => searchInput?.focus());
+
+    if (cachedIndex) {
+      renderSearchResults('');
+      return;
+    }
+
+    setStatus(loadingText);
+    loadToolsIndex()
+      .then(() => {
+        if (searchDialog.open) {
+          renderSearchResults(searchInput?.value ?? '');
+        }
+      })
+      .catch(() => {
+        if (searchDialog.open) {
+          setStatus(errorText);
+        }
+      });
+  };
+
+  if (drawer && openBtn) {
+    openBtn.addEventListener('click', () => {
+      if (typeof drawer.showModal === 'function' && !drawer.open) {
+        drawer.showModal();
+        openBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    closeBtn?.addEventListener('click', () => {
+      if (drawer.open) drawer.close();
+    });
+
+    drawer.addEventListener('click', (e) => {
+      if (e.target === drawer) {
+        drawer.close();
+        return;
+      }
+      if (e.target instanceof Element && e.target.closest('a')) {
+        drawer.close();
+      }
+    });
+
+    drawer.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    const catButtons = drawer.querySelectorAll<HTMLButtonElement>('[data-drawer-cat]');
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const catId = btn.dataset.drawerCat;
+        const panelId = btn.getAttribute('aria-controls');
+        if (!catId || !panelId) return;
+        const panel = document.getElementById(panelId) as HTMLUListElement | null;
+        if (!panel) return;
+        const chevron = btn.querySelector<SVGElement>('[data-drawer-chevron]');
+        const willExpand = btn.getAttribute('aria-expanded') !== 'true';
+
+        btn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+        chevron?.classList.toggle('rotate-180', willExpand);
+        panel.hidden = !willExpand;
+
+        if (!willExpand || panel.dataset.loaded === 'true') return;
+
+        const loadingItem = document.createElement('li');
+        loadingItem.className = 'px-3 py-2.5 text-xs text-ink-muted';
+        loadingItem.textContent = loadingText;
+        panel.replaceChildren(loadingItem);
+
+        try {
+          const data = await loadToolsIndex();
+          const tools = data.tools.filter((tool) => tool.category === catId);
+          const frag = document.createDocumentFragment();
+
+          tools.forEach((tool) => {
+            const href = getHref(tool.slug);
+            const isActive = normalizedCurrentPath === href;
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = href;
+            if (isActive) a.setAttribute('aria-current', 'page');
+            a.className = isActive
+              ? 'flex min-h-11 items-center rounded-sm border-l-2 border-seal bg-buff/30 px-3 text-sm font-semibold text-seal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas'
+              : 'flex min-h-11 items-center rounded-sm px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-buff/30 hover:text-seal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas';
+            a.textContent = tool[lang].name;
+            li.appendChild(a);
+            frag.appendChild(li);
+          });
+
+          panel.replaceChildren(frag);
+          panel.dataset.loaded = 'true';
+        } catch {
+          const errItem = document.createElement('li');
+          errItem.className = 'px-3 py-2.5 text-xs text-danger';
+          errItem.textContent = errorText;
+          panel.replaceChildren(errItem);
+        }
+      });
+    });
+  }
+
+  if (searchDialog) {
+    searchCloseBtn?.addEventListener('click', () => {
+      if (searchDialog.open) searchDialog.close();
+    });
+
+    searchDialog.addEventListener('click', (e) => {
+      if (e.target === searchDialog) {
+        searchDialog.close();
+      }
+    });
+
+    searchInput?.addEventListener('input', () => {
+      if (cachedIndex) {
+        renderSearchResults(searchInput.value);
+      }
+    });
+
+    searchInput?.addEventListener('keydown', (e) => {
+      if (activeMatches.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % activeMatches.length;
+        updateActiveRow();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + activeMatches.length) % activeMatches.length;
+        updateActiveRow();
+      } else if (e.key === 'Enter') {
+        const target = activeMatches[activeIdx];
+        if (target) {
+          e.preventDefault();
+          searchDialog.close();
+          window.location.href = getHref(target.slug);
+        }
+      }
+    });
+
+    window.addEventListener('gspdf:open-palette', (e) => {
+      e.preventDefault();
+      openSearch();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (searchDialog.open) {
+          searchDialog.close();
+        } else {
+          openSearch();
+        }
+      }
+    });
+  }
+
+  for (const el of document.querySelectorAll('[data-theme-toggle]')) {
+    el.addEventListener('click', () => {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+      document.getElementById('theme-color-meta')?.setAttribute('content', dark ? '#141413' : '#F6F1E5');
+    });
+  }
+
+  for (const btn of document.querySelectorAll('[data-open-command-palette]')) {
+    btn.addEventListener('click', () => {
+      if (drawer?.open) drawer.close();
+
+      const openEvent = new CustomEvent('gspdf:open-palette', { cancelable: true });
+      const handledByEvent = !window.dispatchEvent(openEvent);
+      if (handledByEvent) return;
+
+      const href = btn.getAttribute('data-fallback-href');
+      if (href) window.location.href = href;
+    });
+  }
+</script>

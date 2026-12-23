@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { ReverseShell } from '../components/ReverseShell';
+import { reverseCopy } from '../i18n/toolCopy';
+
+const copy = reverseCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="UTILITY · REVERSE" {...reverseCopy.en}>
+  <ReverseShell client:load />
+</ToolPage>

@@ -1,0 +1,11 @@
+---
+// web/src/pages/img-to-pdf.astro
+import ToolPage from '../layouts/ToolPage.astro';
+import { ImgToPdfShell } from '../components/ImgToPdfShell';
+import { imagesToPdfCopy } from '../i18n/toolCopy';
+import { en } from '../i18n/en';
+---
+
+<ToolPage lang="en" badgeLabel="CONVERTER · IMAGES" {...imagesToPdfCopy.en}>
+  <ImgToPdfShell client:load t={en} />
+</ToolPage>

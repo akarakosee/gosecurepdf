@@ -1,0 +1,27 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+
+<Prose
+  title="Hakkımızda | GoSecurePDF"
+  description="GoSecurePDF'in WebAssembly ile dosyaları sunucuya yüklemeden tarayıcıda nasıl işlediğini öğrenin."
+  h1="Hakkımızda"
+  lang="tr"
+>
+  <p>
+    GoSecurePDF basit bir soruna çözüm üretir: çoğu çevrimiçi PDF aracı iki dosyayı birleştirmek veya birkaç sayfayı silmek için banka dekontlarınızı, imzalı sözleşmelerinizi ya da vergi belgelerinizi uzak bir sunucuya yüklemenizi ister.
+  </p>
+
+  <h2>Nasıl çalışır</h2>
+  <p>
+    GoSecurePDF üzerindeki tüm araçlar, <strong>WebAssembly (WASM)</strong> ve standart web API'leri ile doğrudan kendi tarayıcınızda çalışır. Dosya yükleme adımı, uzak işleme sunucusu veya üyelik zorunluluğu yoktur.
+  </p>
+  <p>
+    Hesaplamayı kendi cihazınızın işlemcisi ve belleği yapar. Bunu doğrulamak için dosya bırakmadan önce tarayıcınızın Geliştirici Araçları (DevTools) Ağ sekmesini açabilirsiniz: ağ üzerinden hiçbir belge verisi gönderilmez. Sayfa ve modüller tarayıcı sekmesine yüklendikten sonra araçların çoğu internet bağlantısı olmadan da çalışır (Service Worker veya çevrimdışı kurulum yoktur; OCR dil dosyası ilk kullanımda indirilir).
+  </p>
+
+  <h2>Sınırlar ve ücret</h2>
+  <p>
+    Dosyalarınızı işleyen bir sunucu olmadığı için günlük kota, abonelik duvarı veya site tarafından uygulanan sabit dosya boyutu sınırı yoktur. Çok büyük belgelerde pratik sınırı cihazınızın donanımı belirler.
+  </p>
+</Prose>

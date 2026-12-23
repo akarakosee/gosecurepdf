@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { removeDuplicatesCopy } from '../i18n/toolCopy';
+import { RemoveDuplicatesShell } from '../components/RemoveDuplicatesShell';
+
+const copy = removeDuplicatesCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="ORGANIZE · CLEAN" {...copy}>
+  <RemoveDuplicatesShell client:load />
+</ToolPage>

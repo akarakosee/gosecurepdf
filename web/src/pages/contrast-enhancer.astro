@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { contrastEnhancerCopy } from '../i18n/toolCopy';
+import { ContrastEnhancerShell } from '../components/ContrastEnhancerShell';
+
+const copy = contrastEnhancerCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EDIT · SCAN" {...copy}>
+  <ContrastEnhancerShell client:load />
+</ToolPage>

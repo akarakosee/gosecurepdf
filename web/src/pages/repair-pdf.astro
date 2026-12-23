@@ -1,0 +1,10 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { RepairShell } from '../components/RepairShell';
+import { repairCopy } from '../i18n/toolCopy';
+const t = repairCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="UTILITY · RECOVER" {...repairCopy.en}>
+  <RepairShell client:only="react" />
+</ToolPage>

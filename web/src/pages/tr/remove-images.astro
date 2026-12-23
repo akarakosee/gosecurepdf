@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { removeImagesCopy } from '../../i18n/toolCopy';
+import { RemoveImagesShell } from '../../components/RemoveImagesShell';
+import { tr } from '../../i18n/tr';
+
+const copy = removeImagesCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <RemoveImagesShell client:load t={tr} />
+</ToolPage>

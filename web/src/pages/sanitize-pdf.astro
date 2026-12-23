@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { sanitizeCopy } from '../i18n/toolCopy';
+import { SanitizeShell } from '../components/SanitizeShell';
+
+const copy = sanitizeCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="SECURITY · CLEAN" {...sanitizeCopy.en}>
+  <SanitizeShell client:load />
+</ToolPage>

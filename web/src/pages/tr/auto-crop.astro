@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { autoCropCopy } from '../../i18n/toolCopy';
+import { AutoCropShell } from '../../components/AutoCropShell';
+import { tr } from '../../i18n/tr';
+
+const copy = autoCropCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <AutoCropShell client:load t={tr} />
+</ToolPage>

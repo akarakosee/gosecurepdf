@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { extractColorsCopy } from '../../i18n/toolCopy';
+import { ExtractColorsShell } from '../../components/ExtractColorsShell';
+import { tr } from '../../i18n/tr';
+
+const copy = extractColorsCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ExtractColorsShell client:load t={tr} />
+</ToolPage>

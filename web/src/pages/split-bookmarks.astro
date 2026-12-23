@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { splitBookmarksCopy } from '../i18n/toolCopy';
+import { SplitBookmarksShell } from '../components/SplitBookmarksShell';
+
+const copy = splitBookmarksCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="SPLIT · CHAPTERS" {...copy}>
+  <SplitBookmarksShell client:load />
+</ToolPage>

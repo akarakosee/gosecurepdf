@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { splitBlankCopy } from '../i18n/toolCopy';
+import { SplitBlankShell } from '../components/SplitBlankShell';
+
+const copy = splitBlankCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="SPLIT · SCANNERS" {...copy}>
+  <SplitBlankShell client:load />
+</ToolPage>

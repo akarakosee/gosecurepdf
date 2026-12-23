@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { extractFontsCopy } from '../i18n/toolCopy';
+import { ExtractFontsShell } from '../components/ExtractFontsShell';
+
+const copy = extractFontsCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EXTRACT · DESIGN" {...copy}>
+  <ExtractFontsShell client:load />
+</ToolPage>

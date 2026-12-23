@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { pdfToJsonCopy } from '../../i18n/toolCopy';
+import { PdfToJsonShell } from '../../components/PdfToJsonShell';
+import { tr } from '../../i18n/tr';
+
+const copy = pdfToJsonCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <PdfToJsonShell client:load t={tr} />
+</ToolPage>

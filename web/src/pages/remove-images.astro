@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { removeImagesCopy } from '../i18n/toolCopy';
+import { RemoveImagesShell } from '../components/RemoveImagesShell';
+
+const copy = removeImagesCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="OPTIMIZE · INK" {...copy}>
+  <RemoveImagesShell client:load />
+</ToolPage>

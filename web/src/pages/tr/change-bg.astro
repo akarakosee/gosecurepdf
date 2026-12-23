@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { changeBgCopy } from '../../i18n/toolCopy';
+import { ChangeBackgroundShell } from '../../components/ChangeBackgroundShell';
+import { tr } from '../../i18n/tr';
+
+const copy = changeBgCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ChangeBackgroundShell client:load t={tr} />
+</ToolPage>

@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { PdfAShell } from '../components/PdfAShell';
+import { pdfaCopy } from '../i18n/toolCopy';
+
+const copy = pdfaCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="CONVERT · ARCHIVE" {...pdfaCopy.en}>
+  <PdfAShell client:load />
+</ToolPage>

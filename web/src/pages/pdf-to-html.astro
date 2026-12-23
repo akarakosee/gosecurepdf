@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { pdfToHtmlCopy } from '../i18n/toolCopy';
+import { PdfToHtmlShell } from '../components/PdfToHtmlShell';
+
+const copy = pdfToHtmlCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="CONVERT · WEB" {...copy}>
+  <PdfToHtmlShell client:load />
+</ToolPage>

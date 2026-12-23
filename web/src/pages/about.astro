@@ -1,0 +1,26 @@
+---
+import Prose from '../layouts/Prose.astro';
+---
+
+<Prose
+  title="About | GoSecurePDF"
+  description="How GoSecurePDF runs PDF tools locally in your browser using WebAssembly, with no file uploads."
+  h1="About GoSecurePDF"
+>
+  <p>
+    GoSecurePDF exists to solve a practical problem: most online PDF tools ask you to upload bank statements, signed contracts, or tax records to a remote server just to merge two files or trim a page.
+  </p>
+
+  <h2>How it works</h2>
+  <p>
+    Every tool on GoSecurePDF runs inside your own web browser using <strong>WebAssembly (WASM)</strong> and standard web APIs. There is no upload step, no processing server, and no account required.
+  </p>
+  <p>
+    Your CPU and memory do the work. You can verify this by opening your browser's DevTools Network tab before dropping a file: no document bytes are sent over the network. Once a page and its modules finish loading in your browser tab, most tools keep working without an internet connection (there is no Service Worker or offline installation; OCR downloads language data on first use).
+  </p>
+
+  <h2>Limits and cost</h2>
+  <p>
+    Because no remote server processes your documents, there are no daily quotas, paywalls, or site-enforced file size caps. Your device's hardware sets the practical limit for very large files.
+  </p>
+</Prose>

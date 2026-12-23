@@ -1,0 +1,31 @@
+---
+title: "How to extract text from a PDF for free"
+description: "Pull readable text out of PDF files directly in your browser when copy-paste breaks or produces garbled characters."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "taranmis-pdf-metin-kopyalama"
+tags: ["extract text from pdf", "copy text from scanned pdf", "pdf to text"]
+---
+import { ExtractShell } from '../../../components/ExtractShell';
+
+To copy text from a PDF without uploading it, first check whether the file contains selectable text or only scanned images. Use [Extract Text from PDF](/extract-text) below to pull embedded text streams directly into a TXT file. If the document is a flat scan with no text layer, run [Extract Text from PDF with OCR](/ocr-pdf) instead.
+
+## Extract text locally
+
+Drop a PDF below to extract its embedded text without uploading the file.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <ExtractShell client:only="react" />
+</div>
+
+### Why PDF copy-paste breaks
+Garbled characters usually come from embedded fonts that lack a Unicode map. The PDF knows which glyph shapes to draw on screen, but not always which standard characters they represent.
+
+Inspecting the document structure directly often recovers cleaner text than manual copy-paste from a viewer.
+
+### Embedded text vs scanned PDFs
+- **Digital PDFs (embedded text):** The text stream already exists inside the file, so [Extract Text from PDF](/extract-text) reads it almost instantly.
+- **Scanned PDFs (image-only):** Each page is a photo with no selectable characters. Use [Extract Text from PDF with OCR](/ocr-pdf) to recognize English and Turkish text locally.
+
+### Local privacy
+Medical records, audits, and legal drafts should not go to third-party file servers. Because this extractor runs in WebAssembly inside your browser, the document stays on your device from start to finish.

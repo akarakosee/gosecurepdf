@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { viewerPrefsCopy } from '../i18n/toolCopy';
+import { ViewerPrefsShell } from '../components/ViewerPrefsShell';
+
+const copy = viewerPrefsCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="SECURITY · SETTINGS" {...copy}>
+  <ViewerPrefsShell client:load />
+</ToolPage>

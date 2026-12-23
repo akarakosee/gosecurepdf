@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { viewerPrefsCopy } from '../../i18n/toolCopy';
+import { ViewerPrefsShell } from '../../components/ViewerPrefsShell';
+import { tr } from '../../i18n/tr';
+
+const copy = viewerPrefsCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <ViewerPrefsShell client:load t={tr} />
+</ToolPage>

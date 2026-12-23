@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { overlayPdfCopy } from '../../i18n/toolCopy';
+import { OverlayPdfShell } from '../../components/OverlayPdfShell';
+import { tr } from '../../i18n/tr';
+
+const copy = overlayPdfCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <OverlayPdfShell client:load t={tr} />
+</ToolPage>

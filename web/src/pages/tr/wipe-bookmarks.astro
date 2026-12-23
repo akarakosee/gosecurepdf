@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { wipeBookmarksCopy } from '../../i18n/toolCopy';
+import { WipeBookmarksShell } from '../../components/WipeBookmarksShell';
+import { tr } from '../../i18n/tr';
+
+const copy = wipeBookmarksCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <WipeBookmarksShell client:load t={tr} />
+</ToolPage>

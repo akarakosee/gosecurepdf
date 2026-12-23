@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const allPosts = await getCollection('blog');
+const trPosts = allPosts.filter((p) => p.id.startsWith('tr/'));
+
+const sortedPosts = trPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+<Base title="PDF Rehberleri | GoSecurePDF" description="PDF dosyalarınızı tarayıcınızda sıkıştırma, birleştirme, dönüştürme ve parola kaldırma üzerine pratik rehberler." lang="tr">
+  <div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="mb-12 border-b border-hairline pb-8">
+      <h1 class="font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+        PDF rehberleri
+      </h1>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
+        Hassas PDF belgelerinizi sunucuya yüklemeden doğrudan tarayıcıda işleme üzerine pratik notlar.
+      </p>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      {sortedPosts.map((post) => (
+        <a
+          href={`/tr/blog/${post.id.replace('tr/', '').replace(/\.mdx?$/, '')}`}
+          class="group flex flex-col justify-between rounded-md border border-hairline bg-surface p-6 text-ink transition-colors duration-150 hover:border-seal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+        >
+          <div>
+            <h2 class="font-display text-xl font-semibold leading-snug tracking-tight text-ink transition-colors duration-150 group-hover:text-seal">
+              {post.data.title}
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-ink-muted">
+              {post.data.description}
+            </p>
+          </div>
+          <div class="mt-6 flex items-center text-xs font-medium text-ink-muted tabular-nums">
+            <time datetime={post.data.pubDate.toISOString()}>
+              {post.data.pubDate.toLocaleDateString('tr-TR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </time>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { extractHiddenTextCopy } from '../i18n/toolCopy';
+import { ExtractHiddenTextShell } from '../components/ExtractHiddenTextShell';
+
+const copy = extractHiddenTextCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="SECURITY · FORENSICS" {...copy}>
+  <ExtractHiddenTextShell client:load />
+</ToolPage>

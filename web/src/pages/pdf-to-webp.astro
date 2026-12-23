@@ -1,0 +1,11 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { pdfToWebpCopy } from '../i18n/toolCopy';
+import { PdfToWebpShell } from '../components/PdfToWebpShell';
+
+const copy = pdfToWebpCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="CONVERT · WEBP" {...copy}>
+  <PdfToWebpShell client:load />
+</ToolPage>

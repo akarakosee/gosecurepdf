@@ -1,0 +1,136 @@
+# GoSecurePDF
+
+> 75 free, client-side WebAssembly PDF tools that run directly in your browser. Zero document bytes uploaded (verifiable in DevTools Network tab), real 150 DPI pixel-level redaction, no signup, no watermarks, and no file or page limits.
+
+## Homepages
+
+- [GoSecurePDF (English)](https://www.gosecurepdf.com): Full directory of all 75 local browser PDF tools.
+- [GoSecurePDF (Turkish)](https://www.gosecurepdf.com/tr): 75 ücretsiz, tarayıcı içi, yüklemesiz PDF aracı.
+- [Guides (English)](https://www.gosecurepdf.com/blog): Practical guides on private PDF workflows, compression, OCR, and redaction.
+- [Rehberler (Turkish)](https://www.gosecurepdf.com/tr/blog): Gizli PDF işlemleri, sıkıştırma, OCR ve karartma rehberleri.
+
+## Privacy & Architecture
+
+- Processing runs locally in the browser using WebAssembly (MuPDF, pdf-lib, Tesseract.js, and supporting libraries).
+- 0 KB uploaded: files stay inside browser memory. Open DevTools -> Network tab, drop a PDF, and run any tool to confirm no POST or PUT request carries document bytes.
+- Real redaction renders selected areas at 150 DPI to pixels and strips metadata/attachments so underlying text cannot be copied or searched (unlike drawing black overlay boxes).
+- No accounts, no watermarks, no daily usage caps.
+
+## Organize & Pages
+
+- [Merge PDFs](https://www.gosecurepdf.com/merge-pdf): Merge two or more PDF files in the order you choose.
+- [Split PDF](https://www.gosecurepdf.com/split-pdf): Split selected PDF pages into one file or separate PDFs.
+- [Organize PDF Pages](https://www.gosecurepdf.com/organize-pdf): Reorder, rotate or delete pages in a PDF before saving.
+- [Extract PDF Pages](https://www.gosecurepdf.com/extract-pages): Extract selected pages from a PDF into one new file.
+- [Delete PDF Pages](https://www.gosecurepdf.com/remove-pages): Delete selected PDF pages and keep the remaining pages.
+- [Rotate PDF Pages](https://www.gosecurepdf.com/rotate-pdf): Rotate PDF pages to correct sideways or upside-down scans.
+- [Reverse PDF Page Order](https://www.gosecurepdf.com/reverse-pdf): Reverse the order of all pages in a PDF in one pass.
+- [Interleave PDF Pages](https://www.gosecurepdf.com/mix-pdf): Interleave pages from two PDFs to combine two-sided scans.
+- [Split PDF Pages in Half](https://www.gosecurepdf.com/split-half-pdf): Split each PDF page into two halves in a single PDF.
+- [Split PDF by Size](https://www.gosecurepdf.com/split-by-size): Split a PDF into parts using a target size in MB.
+- [Split PDF by Bookmarks](https://www.gosecurepdf.com/split-bookmarks): Split a PDF into chapters at its top-level bookmarks.
+- [Split PDF at Blank Pages](https://www.gosecurepdf.com/split-blank): Split a PDF where blank pages separate documents.
+- [Extract PDF Pages by Keyword](https://www.gosecurepdf.com/extract-by-keyword): Extract PDF pages that contain a word or phrase.
+- [Delete Blank PDF Pages](https://www.gosecurepdf.com/remove-blank-pages): Find and delete blank pages from a scanned PDF.
+- [Delete Duplicate PDF Pages](https://www.gosecurepdf.com/remove-duplicates): Delete repeated PDF pages by comparing page images.
+- [Create a PDF Booklet](https://www.gosecurepdf.com/booklet-pdf): Arrange PDF pages for a folded, double-sided booklet.
+- [Place Multiple PDF Pages per Sheet](https://www.gosecurepdf.com/n-up-pdf): Fit several PDF pages on one A4 sheet in a grid.
+
+## Convert from PDF
+
+- [PDF to PNG](https://www.gosecurepdf.com/pdf-to-png): Convert selected PDF pages to individual PNG images.
+- [PDF to JPG](https://www.gosecurepdf.com/pdf-to-jpg): Convert PDF pages to JPG images at your chosen resolution.
+- [PDF to WebP](https://www.gosecurepdf.com/pdf-to-webp): Convert PDF pages to WebP images for use on the web.
+- [PDF to SVG](https://www.gosecurepdf.com/pdf-to-svg): Convert each PDF page to a separate SVG graphic.
+- [PDF to HTML](https://www.gosecurepdf.com/pdf-to-html): Convert a PDF into an HTML file for a web browser.
+- [PDF to JSON](https://www.gosecurepdf.com/pdf-to-json): Convert PDF text blocks and page numbers to JSON.
+- [Update PDF Archive Metadata](https://www.gosecurepdf.com/pdf-a): Update the PDF title, producer and dates for archiving.
+- [PDF to Markdown](https://www.gosecurepdf.com/smart-markdown): Convert PDF text and headings to a Markdown document.
+- [Extract Text from PDF](https://www.gosecurepdf.com/extract-text): Extract selectable text from PDF pages into a TXT file.
+- [Extract Text from PDF with OCR](https://www.gosecurepdf.com/ocr-pdf): Use OCR to read Turkish and English text in scans.
+- [Extract Images from PDF](https://www.gosecurepdf.com/extract-images): Extract images embedded in a PDF into a ZIP archive.
+- [Extract PDF Tables to Excel](https://www.gosecurepdf.com/extract-tables): Extract tables from PDF text into an Excel workbook.
+- [Read PDF Aloud](https://www.gosecurepdf.com/audio-reader): Listen to PDF text with a voice from your device.
+- [Extract PDF Contents List](https://www.gosecurepdf.com/extract-toc): Extract a contents list from PDF bookmarks or headings.
+- [Extract Links from PDF](https://www.gosecurepdf.com/extract-urls): Extract web links from PDF text and clickable areas.
+- [Extract PDF Attachments](https://www.gosecurepdf.com/extract-attachments): Extract files stored as attachments inside a PDF.
+- [Extract Fonts from PDF](https://www.gosecurepdf.com/extract-fonts): Extract available font files and a PDF font report.
+- [Extract PDF Color Codes](https://www.gosecurepdf.com/extract-colors): Extract RGB and HEX color codes from PDF drawing commands.
+
+## Convert to PDF
+
+- [JPG to PDF](https://www.gosecurepdf.com/jpg-to-pdf): Convert JPG photos into a PDF in the order you choose.
+- [PNG to PDF](https://www.gosecurepdf.com/png-to-pdf): Convert PNG images into pages of a single PDF file.
+- [Images to PDF](https://www.gosecurepdf.com/img-to-pdf): Convert a mix of JPG, PNG and WebP images into one PDF.
+- [Scan to PDF](https://www.gosecurepdf.com/scan-to-pdf): Scan documents with your camera and save them as a PDF.
+- [Markdown to PDF](https://www.gosecurepdf.com/markdown-to-pdf): Convert Markdown text to a PDF from the preview.
+- [HTML to PDF](https://www.gosecurepdf.com/html-to-pdf): Convert pasted HTML code into a PDF from its preview.
+- [Convert Between PDF and Base64](https://www.gosecurepdf.com/base64-pdf): Convert a PDF to Base64 text or decode it back to PDF.
+
+## Compress & Optimize
+
+- [Compress PDF](https://www.gosecurepdf.com/compress-pdf): Compress a PDF by re-encoding images inside the file.
+- [Crop PDF](https://www.gosecurepdf.com/crop-pdf): Crop PDF pages by framing the area to keep in view.
+- [Auto-Crop PDF](https://www.gosecurepdf.com/auto-crop): Crop blank PDF margins around detected page content.
+- [Add Margins to PDF](https://www.gosecurepdf.com/add-margins): Add space around PDF pages for binding or handwritten notes.
+- [Resize PDF Pages](https://www.gosecurepdf.com/resize-pdf): Resize PDF pages to fit a different paper size.
+- [Convert PDF to Grayscale](https://www.gosecurepdf.com/grayscale-pdf): Convert color PDF pages to images in shades of gray.
+- [Invert PDF Colors](https://www.gosecurepdf.com/invert-pdf): Invert the colors of text and images throughout a PDF.
+- [Change PDF Background Color](https://www.gosecurepdf.com/change-bg): Change the background color behind the content of PDF pages.
+- [Adjust PDF Contrast](https://www.gosecurepdf.com/contrast-enhancer): Adjust contrast and brightness on faint PDF scans.
+- [Repair PDF](https://www.gosecurepdf.com/repair-pdf): Try to repair a damaged PDF by rebuilding its structure.
+
+## Edit & Annotate
+
+- [Add a White Box to PDF](https://www.gosecurepdf.com/edit-pdf): Cover a PDF area with a white rectangle for layout edits.
+- [Add Text to PDF](https://www.gosecurepdf.com/annotate-pdf): Add red text at a chosen position on a PDF page.
+- [Sign PDF](https://www.gosecurepdf.com/sign-pdf): Sign a PDF with a drawn, typed or uploaded signature.
+- [Fill PDF Forms](https://www.gosecurepdf.com/pdf-forms): Fill in existing text fields in an interactive PDF form.
+- [Flatten PDF Forms](https://www.gosecurepdf.com/flatten-pdf): Flatten PDF form fields to fix their values on the page.
+- [Add a Watermark to PDF](https://www.gosecurepdf.com/watermark-pdf): Add a translucent text watermark to every PDF page.
+- [Add Page Numbers to PDF](https://www.gosecurepdf.com/add-page-numbers): Add page numbers to a PDF and choose where they appear.
+- [Add Bates Numbers to PDF](https://www.gosecurepdf.com/bates-numbering): Add consecutive Bates numbers to the lower right of PDF pages.
+- [Add Letterhead to PDF](https://www.gosecurepdf.com/overlay-pdf): Add a PDF template as letterhead on selected pages.
+- [Edit PDF Metadata](https://www.gosecurepdf.com/edit-metadata): Edit the title, author and other details of a PDF.
+- [Remove PDF Annotations](https://www.gosecurepdf.com/remove-annotations): Remove highlights, comments or drawings from a PDF.
+- [Remove Text from PDF](https://www.gosecurepdf.com/remove-text): Remove text blocks and text notes from PDF pages.
+- [Remove Images from PDF](https://www.gosecurepdf.com/remove-images): Remove embedded images from the pages of a PDF.
+- [Compare Two PDFs](https://www.gosecurepdf.com/compare-pdf): Compare two PDF versions with a slider or an overlay.
+
+## Security & Inspect
+
+- [Encrypt PDF](https://www.gosecurepdf.com/protect-pdf): Encrypt a PDF with a password required to open it.
+- [Remove PDF Password](https://www.gosecurepdf.com/unlock-pdf): Remove the opening password from a PDF you can access.
+- [Redact PDF Areas](https://www.gosecurepdf.com/redact-pdf): Permanently redact the areas you mark on PDF pages.
+- [Auto-Redact PDF Text](https://www.gosecurepdf.com/auto-redact): Automatically redact matching text in a PDF file.
+- [Clear PDF Metadata](https://www.gosecurepdf.com/sanitize-pdf): Clear PDF metadata and remove some attachment references.
+- [Set PDF Opening View](https://www.gosecurepdf.com/viewer-prefs): Set the preferred layout and panels for opening a PDF.
+- [Delete PDF Bookmarks](https://www.gosecurepdf.com/wipe-bookmarks): Delete bookmarks from the PDF navigation panel.
+- [Extract PDF Text by Page](https://www.gosecurepdf.com/extract-hidden-text): Extract text from each PDF page into a TXT report.
+- [Extract JavaScript from PDF](https://www.gosecurepdf.com/extract-javascript): Extract embedded JavaScript from a PDF for inspection.
+
+## Guides (English)
+
+- [Private Client-Side PDF Tools vs Cloud Upload Editors](https://www.gosecurepdf.com/blog/private-client-side-pdf-tools-vs-cloud-upload-editors)
+- [How to Permanently Redact a PDF Without Uploading](https://www.gosecurepdf.com/blog/how-to-permanently-redact-pdf-without-uploading)
+- [How to Merge Bank Statements](https://www.gosecurepdf.com/blog/how-to-merge-bank-statements)
+- [How to Compress a PDF for Email Free](https://www.gosecurepdf.com/blog/how-to-compress-pdf-for-email-free)
+- [Convert JPG Images to PDF Offline Safely](https://www.gosecurepdf.com/blog/convert-jpg-images-to-pdf-offline-safe)
+- [How to Remove a Password from a PDF on Mac & Windows](https://www.gosecurepdf.com/blog/how-to-remove-password-from-pdf-mac-windows)
+- [Extract Text from a Scanned PDF Free](https://www.gosecurepdf.com/blog/extract-text-from-scanned-pdf-free)
+
+## Rehberler (Turkish)
+
+- [Tarayıcıda Çalışan PDF Araçları vs Bulut Siteleri](https://www.gosecurepdf.com/tr/blog/tarayicida-calisan-pdf-araclari-vs-bulut-siteleri)
+- [PDF Kalıcı Karartma ve Sansürleme Nasıl Yapılır](https://www.gosecurepdf.com/tr/blog/pdf-kalici-karartma-sansurleme-nasil-yapilir)
+- [Banka Dekontu PDF Birleştirme](https://www.gosecurepdf.com/tr/blog/banka-dekontu-pdf-birlestirme)
+- [E-Posta İçin PDF Boyutu Küçültme](https://www.gosecurepdf.com/tr/blog/e-posta-icin-pdf-boyutu-kucultme)
+- [Fotoğrafları ve Resimleri PDF Yapma](https://www.gosecurepdf.com/tr/blog/fotograflari-ve-resimleri-pdf-yapma)
+- [PDF Şifre Kaldırma ve Parola Kırma](https://www.gosecurepdf.com/tr/blog/pdf-sifre-kaldirma-parola-kirma)
+- [Taranmış PDF'ten Metin Kopyalama](https://www.gosecurepdf.com/tr/blog/taranmis-pdf-metin-kopyalama)
+
+## Source & Author
+
+- GitHub: https://github.com/akarakosee/gosecurepdf
+- Turkish tool URLs mirror English slugs under `/tr/<slug>` (for example, `https://www.gosecurepdf.com/tr/merge-pdf`).
+- Full sitemap: https://www.gosecurepdf.com/sitemap-index.xml

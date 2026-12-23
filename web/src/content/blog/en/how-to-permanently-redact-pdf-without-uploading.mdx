@@ -1,0 +1,69 @@
+---
+title: "How to permanently redact a PDF without uploading"
+description: "Why black rectangle overlays leak hidden copyable text, how 150 DPI pixel-level rasterized redaction removes data in your browser, and how to verify your output PDF."
+pubDate: 2026-12-20
+alternateSlug: "pdf-kalici-karartma-sansurleme-nasil-yapilir"
+tags: ["redact pdf", "permanent pdf redaction", "black out pdf text", "private redaction"]
+---
+import { RedactShell } from '../../../components/RedactShell';
+
+To permanently redact a PDF without uploading it, avoid drawing black boxes in a basic viewer or markup editor. That leaves the original text selectable and searchable underneath. Instead, use [Redact PDF Areas](/redact-pdf) below, which renders every page at 150 DPI, overwrites masked pixels with black, and writes a fresh image-based PDF with no original text streams or metadata.
+
+## Why drawing black rectangles leaks sensitive text
+
+Many people hide a Social Security number, IBAN, salary, or address by placing a dark rectangle annotation or filled shape over the words in a PDF editor. Visually, the sensitive line disappears.
+
+Inside the PDF file structure, nothing was deleted. The viewer still keeps two separate layers: the original text commands below and the black rectangle drawn on top. Anyone receiving the file can:
+
+- Drag a mouse cursor across the black bar, press Ctrl+C, and paste the hidden text into Notepad.
+- Search for the secret word or account number with Ctrl+F or Cmd+F.
+- Run a plain-text extractor or script to dump every hidden string from the file stream.
+
+## Overlay redaction vs 150 DPI pixel-level rasterization
+
+The difference comes down to whether the original PDF objects survive in the output file.
+
+| Property | Black rectangle overlay | 150 DPI pixel-level rasterized redaction |
+| --- | --- | --- |
+| Original text layer inside redacted box | Still stored and copyable | Destroyed; replaced by RGB black pixels |
+| Ctrl+F / Cmd+F search for hidden text | Finds matches under the box | Zero selectable text remains on any page |
+| Annotations, attachments, OCR layers | Often preserved | Dropped by building a brand-new PDF |
+| Document metadata (author, title, history) | Often preserved | Not copied into the new output PDF |
+| Page text sharpness and file size | Keeps vector text | All pages become 150 DPI PNG images inside PDF |
+
+In GoSecurePDF, redaction runs locally in WebAssembly. The worker renders each page (including unmarked pages) into an RGB bitmap at 150 DPI, fills each marked box (plus a 1-pixel border margin) with zeroed RGB pixel values, encodes the bitmap as PNG, and places those images into a brand-new PDF document. Original content streams, OCR layers, annotations, thumbnails, embedded attachments, and metadata are never copied over.
+
+## Redact a PDF in your browser
+
+Drop your file below, navigate through each page, draw boxes over every sensitive area, and apply the redaction locally in browser memory.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <RedactShell client:only="react" />
+</div>
+
+### Important trade-offs to know before exporting
+
+- **Every page becomes an image:** To guarantee no hidden text stream survives anywhere in the document, the output file stores every page as a 150 DPI raster image. Text will no longer be selectable or vector-sharp, and file size may increase compared to a text-only PDF.
+- **Auto-redact is not a legal guarantee:** If you try [Auto-Redact PDF Text](/auto-redact), automatic matching only scans extractable text layers. It cannot read words baked inside scanned photos, handwritten notes, stamps, or vector outlines. Always inspect every page visually before sharing a sensitive document.
+
+## Step-by-step verification test after redacting
+
+Never assume redaction worked just because the boxes look solid black on screen. Test the downloaded file yourself:
+
+1. **Copy-paste test:** Open the redacted PDF, select across the black bars (or press Ctrl+A / Cmd+A), copy, and paste into a plain text editor. You should get zero characters.
+2. **Search test:** Press Ctrl+F (or Cmd+F) and type a word or number you blacked out. The viewer should report no matches.
+3. **Text extraction test:** Drop the output PDF into [Extract Text from PDF](/extract-text) to confirm no hidden text stream remains inside the file structure.
+4. **Visual edge check:** Zoom in to 200% around every black box on every page to confirm no letter tops, descenders, or margins peek outside the masked area.
+
+If you only need to strip properties like author or title without flattening text into images, use [Clear PDF Metadata](/sanitize-pdf) instead.
+
+## Frequently asked questions
+
+### Does redacting a PDF send the document to a server?
+No. Rendering, pixel masking, and rebuilding the output PDF happen locally in your browser via WebAssembly. Open the DevTools Network tab before adding your file to confirm 0 KB of document bytes are uploaded.
+
+### Can someone undo pixel-level redaction with Photoshop or AI tools?
+No. Overwriting the RGB pixel samples inside the rendered bitmap permanently destroys those color values before the new PNG is embedded. There is no underlying text layer or cropped image beneath the black box to peel back.
+
+### Why are unmarked pages also turned into images?
+Rebuilding every page from pixels avoids carrying over hidden off-page text, embedded fonts, incremental edit history, invisible OCR layers, or leftover annotations that often sit inside original PDF streams.

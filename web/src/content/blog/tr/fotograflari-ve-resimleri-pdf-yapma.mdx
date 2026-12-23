@@ -1,0 +1,28 @@
+---
+title: "Fotoğrafları ve resimleri PDF yapma (JPG'den PDF'e)"
+description: "Birden fazla fotoğrafı, kimlik görüntüsünü veya ekran görüntüsünü dosya yüklemeden tarayıcınızda tek bir PDF belgesine dönüştürün."
+pubDate: 2026-12-19
+updatedDate: 2026-12-20
+alternateSlug: "convert-jpg-images-to-pdf-offline-safe"
+tags: ["fotoğraf pdf yapma", "jpg pdf çevirme", "resmi pdf yapma"]
+---
+import { ImgToPdfShell } from '../../../components/ImgToPdfShell';
+import { tr } from '../../../i18n/tr';
+
+Birden fazla JPG, PNG veya WebP fotoğrafını sunucuya yüklemeden tek bir PDF belgesine dönüştürmek için [JPG'den PDF'e](/tr/jpg-to-pdf) aracını kullanabilirsiniz. Görselleri tarayıcı belleğinde açın, sürükleyerek sıraya dizin, sayfa boyutunu ve kenar boşluğunu seçin ve hazır PDF dosyasını doğrudan cihazınıza indirin.
+
+## Görselleri PDF belgesine dönüştürün
+
+Fotoğraflarınızı aşağıya bırakın, küçük resimleri sürükleyerek sıralayın, sayfa boyutunu ve kenar boşluğunu seçip PDF çıktısını indirin.
+
+<div class="not-prose my-8 rounded-md border border-hairline bg-surface p-6 text-ink">
+  <ImgToPdfShell client:only="react" t={tr} />
+</div>
+
+### Nasıl kullanılır?
+1. **Görselleri ekleyin:** PDF yapmak istediğiniz JPG, PNG veya WebP dosyalarını yukarıdaki alana bırakın.
+2. **Sıralamayı ayarlayın:** Küçük resimleri sürükleyerek sayfa sırasını belirleyin.
+3. **Dönüştürün:** Sayfa boyutu ve yönlendirme ayarını seçip PDF'i kaydedin.
+
+### Gizlilik kontrolü
+Kimlik, pasaport veya kişisel fotoğrafları üçüncü taraf sunuculara göndermeniz gerekmez. Dosyaları seçmeden önce tarayıcınızın DevTools Ağ sekmesini açarak sunucuya 0 KB veri gönderildiğini doğrulayabilirsiniz. Çıktı dosyası başvuru portalı için büyük olursa [PDF Küçült](/tr/compress-pdf) ile boyutunu düşürebilirsiniz.

@@ -1,0 +1,12 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+import { ResizeShell } from '../components/ResizeShell';
+import { resizeCopy } from '../i18n/toolCopy';
+import { en } from '../i18n/en';
+
+const t = resizeCopy.en;
+---
+
+<ToolPage lang="en" badgeLabel="EDIT · RESIZE" {...resizeCopy.en}>
+  <ResizeShell client:load t={en} />
+</ToolPage>

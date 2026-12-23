@@ -1,0 +1,67 @@
+---
+import Prose from '../layouts/Prose.astro';
+---
+
+<Prose
+  title="Contact | GoSecurePDF"
+  description="Report bugs, suggest features, or send feedback to GoSecurePDF by email, GitHub, or LinkedIn."
+  h1="Contact"
+>
+  <p>
+    Have feedback, a bug report, or a feature idea? Email us directly at <a href="mailto:hello@gosecurepdf.com">hello@gosecurepdf.com</a>.
+  </p>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2.5 rounded-sm border border-hairline bg-surface p-4">
+    <a
+      href="https://mail.google.com/mail/?view=cm&to=hello@gosecurepdf.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-11 items-center justify-center rounded-sm bg-seal px-4 py-2 text-sm font-medium !text-on-seal !no-underline transition-colors hover:bg-seal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      Open in Gmail
+    </a>
+    <a
+      href="mailto:hello@gosecurepdf.com"
+      class="inline-flex min-h-11 items-center justify-center rounded-sm border border-hairline bg-canvas px-4 py-2 text-sm font-medium !text-ink !no-underline transition-colors hover:bg-buff/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      Open mail app
+    </a>
+    <button
+      type="button"
+      data-copy-email="hello@gosecurepdf.com"
+      class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm border border-hairline bg-canvas px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-buff/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      Copy address
+    </button>
+  </div>
+
+  <h2>Other channels</h2>
+  <ul>
+    <li>GitHub (issues &amp; source code): <a href="https://github.com/akarakosee/gosecurepdf" target="_blank" rel="noopener noreferrer">github.com/akarakosee/gosecurepdf</a></li>
+    <li>LinkedIn: <a href="https://www.linkedin.com/in/ayberk-karakose/" target="_blank" rel="noopener noreferrer">linkedin.com/in/ayberk-karakose</a></li>
+  </ul>
+
+  <h2>Before reporting a bug</h2>
+  <ul>
+    <li>Make sure your browser is up to date and WebAssembly is enabled.</li>
+    <li>Include the tool URL, your browser and operating system versions, and the exact error message shown.</li>
+    <li>Do not attach sensitive or private PDF files. All processing happens locally on your device, so we cannot inspect your local files anyway.</li>
+  </ul>
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+    if (btn) {
+      const original = btn.textContent ?? 'Copy address';
+      btn.addEventListener('click', async () => {
+        const email = btn.dataset.copyEmail ?? '';
+        try {
+          await navigator.clipboard.writeText(email);
+          btn.textContent = 'Copied!';
+          setTimeout(() => (btn.textContent = original), 2000);
+        } catch {
+          btn.textContent = email;
+        }
+      });
+    }
+  </script>
+</Prose>

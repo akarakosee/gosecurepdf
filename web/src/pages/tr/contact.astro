@@ -1,0 +1,68 @@
+---
+import Prose from '../../layouts/Prose.astro';
+---
+
+<Prose
+  title="İletişim | GoSecurePDF"
+  description="Hata bildirimi, öneri ve geri bildirim için GoSecurePDF'e e-posta, GitHub veya LinkedIn üzerinden ulaşın."
+  h1="İletişim"
+  lang="tr"
+>
+  <p>
+    Geri bildirim, hata bildirimi veya yeni araç öneriniz varsa bize doğrudan e-posta gönderebilirsiniz: <a href="mailto:hello@gosecurepdf.com">hello@gosecurepdf.com</a>.
+  </p>
+
+  <div class="mt-5 flex flex-wrap items-center gap-2.5 rounded-sm border border-hairline bg-surface p-4">
+    <a
+      href="https://mail.google.com/mail/?view=cm&to=hello@gosecurepdf.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-11 items-center justify-center rounded-sm bg-seal px-4 py-2 text-sm font-medium !text-on-seal !no-underline transition-colors hover:bg-seal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      Gmail'de aç
+    </a>
+    <a
+      href="mailto:hello@gosecurepdf.com"
+      class="inline-flex min-h-11 items-center justify-center rounded-sm border border-hairline bg-canvas px-4 py-2 text-sm font-medium !text-ink !no-underline transition-colors hover:bg-buff/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      E-posta uygulamasını aç
+    </a>
+    <button
+      type="button"
+      data-copy-email="hello@gosecurepdf.com"
+      class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm border border-hairline bg-canvas px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-buff/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    >
+      Adresi kopyala
+    </button>
+  </div>
+
+  <h2>Diğer kanallar</h2>
+  <ul>
+    <li>GitHub (sorun bildirimi ve kaynak kod): <a href="https://github.com/akarakosee/gosecurepdf" target="_blank" rel="noopener noreferrer">github.com/akarakosee/gosecurepdf</a></li>
+    <li>LinkedIn: <a href="https://www.linkedin.com/in/ayberk-karakose/" target="_blank" rel="noopener noreferrer">linkedin.com/in/ayberk-karakose</a></li>
+  </ul>
+
+  <h2>Hata bildirirken</h2>
+  <ul>
+    <li>Tarayıcınızın güncel olduğundan ve WebAssembly desteğinin açık olduğundan emin olun.</li>
+    <li>Kullandığınız aracın adresini, tarayıcı ve işletim sistemi sürümünüzü ve ekranda görünen hata mesajını yazın.</li>
+    <li>Özel veya hassas PDF belgelerinizi eklemeyin. Tüm işlemler cihazınızda yerel olarak yürütüldüğü için dosyalarınıza zaten erişemiyoruz.</li>
+  </ul>
+
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+    if (btn) {
+      const original = btn.textContent ?? 'Adresi kopyala';
+      btn.addEventListener('click', async () => {
+        const email = btn.dataset.copyEmail ?? '';
+        try {
+          await navigator.clipboard.writeText(email);
+          btn.textContent = 'Kopyalandı!';
+          setTimeout(() => (btn.textContent = original), 2000);
+        } catch {
+          btn.textContent = email;
+        }
+      });
+    }
+  </script>
+</Prose>

@@ -1,0 +1,12 @@
+---
+import ToolPage from '../../layouts/ToolPage.astro';
+import { splitBlankCopy } from '../../i18n/toolCopy';
+import { SplitBlankShell } from '../../components/SplitBlankShell';
+import { tr } from '../../i18n/tr';
+
+const copy = splitBlankCopy.tr;
+---
+
+<ToolPage lang="tr" {...copy}>
+  <SplitBlankShell client:load t={tr} />
+</ToolPage>

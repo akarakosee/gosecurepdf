@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+
+const quickLinks = [
+  { href: '/', label: 'Home (EN)' },
+  { href: '/tr', label: 'Ana Sayfa (TR)' },
+  { href: '/merge-pdf', label: 'Merge PDF' },
+  { href: '/compress-pdf', label: 'Compress PDF' },
+  { href: '/redact-pdf', label: 'Redact PDF' },
+  { href: '/tr/merge-pdf', label: 'PDF Birleştir' },
+];
+
+const linkClass =
+  'inline-flex min-h-10 items-center justify-center rounded-sm border border-hairline bg-canvas px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-seal hover:bg-buff/30 hover:text-seal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+---
+
+<Base
+  title="404: Page Not Found | GoSecurePDF"
+  description="The requested page could not be found. Browse all 75 private browser-based PDF tools on GoSecurePDF."
+  alternateHref={null}
+>
+  <section class="mx-auto flex max-w-[720px] flex-col items-center px-4 py-20 text-center sm:px-6 sm:py-24">
+    <div class="w-full rounded-md border border-hairline bg-surface p-8 sm:p-10">
+      <p class="font-mono text-xs font-medium tracking-wider text-seal">404</p>
+      <h1 class="mt-2 font-display text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
+        Page not found / Sayfa bulunamadı
+      </h1>
+      <p class="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+        This URL does not exist or may have moved. Choose a tool below to keep working privately in your browser.
+      </p>
+      <p class="mx-auto mt-2 max-w-[54ch] text-sm leading-relaxed text-ink-muted">
+        Bu bağlantı mevcut değil veya taşınmış olabilir. Tarayıcınızda yerel olarak devam etmek için aşağıdaki bağlantılardan birini seçin.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+        {quickLinks.map((item) => (
+          <a href={item.href} class={linkClass}>
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
