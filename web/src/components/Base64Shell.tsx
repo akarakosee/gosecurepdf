@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { DropZone } from './DropZone';
 import { PrivacyLine } from './PrivacyLine';
 import { ProgressPanel } from './ProgressPanel';
+import { DoneShareButton } from './ResultPanel';
 import { Button } from './ui/Button';
 import { type ToastData } from './Toast';
 import { ToolStage } from './ToolStage';
@@ -253,16 +254,26 @@ export function Base64Shell({ t = en }: Props) {
       {phase === 'done' && (!decodedOutput || !reveal.pending) && (
         <div className="flex flex-1 min-h-0 flex-col items-center justify-center p-4 text-center">
           <Download aria-hidden="true" className="mb-4 h-8 w-8 text-success" strokeWidth={1.75} />
-          <h2 className="mb-1.5 font-display text-xl font-medium text-ink">
-            {isTr ? 'İndirildi' : 'Downloaded'}
-          </h2>
+          <h2 className="mb-1.5 font-display text-xl font-medium text-ink">{t.doneTitle}</h2>
           <p className="mb-5 text-sm text-ink-muted">
             {isTr ? 'PDF dosyanız cihazınıza kaydedildi.' : 'Your PDF has been saved to your device.'}
           </p>
-          <Button onClick={reset}>
-            <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            {isTr ? 'Yeni dönüştürme' : 'Convert another'}
-          </Button>
+          <div className="flex w-full flex-col-reverse gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
+            <Button variant="secondary" onClick={reset} className="w-full sm:w-auto">
+              <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.convertMore}
+            </Button>
+            <DoneShareButton fileBlob={decodedOutput?.blob} fileName={decodedOutput?.name} isTr={isTr} />
+            <Button
+              variant="primary"
+              disabled={!decodedOutput}
+              onClick={() => decodedOutput && triggerDownload(decodedOutput.blob, decodedOutput.name)}
+              className="w-full min-h-12 text-[15px] sm:w-auto sm:min-h-11 sm:text-sm"
+            >
+              <Download aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.download}
+            </Button>
+          </div>
         </div>
       )}
     </ToolStage>

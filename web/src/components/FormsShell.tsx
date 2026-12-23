@@ -6,6 +6,8 @@ import { PDFDocument } from 'pdf-lib';
 import { DropZone } from './DropZone';
 import { PrivacyLine } from './PrivacyLine';
 import { ProgressPanel } from './ProgressPanel';
+import { DoneShareButton } from './ResultPanel';
+import { Button } from './ui/Button';
 import { ToolStage } from './ToolStage';
 import { useMinProgressReveal } from './ui/progressTiming';
 import { triggerDownload } from '../app/download';
@@ -210,10 +212,22 @@ export function FormsShell({ t = en }: Props) {
           <p className="mb-6 text-sm text-ink-muted">
             {isTr ? 'Doldurulmuş PDF indirildi.' : 'Your filled PDF has been downloaded.'}
           </p>
-          <button type="button" onClick={reset} className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-seal px-5 text-sm font-medium text-on-seal transition-colors duration-150 hover:bg-seal-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-            <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            {isTr ? 'Başka form doldur' : 'Fill another'}
-          </button>
+          <div className="flex w-full flex-col-reverse gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
+            <Button variant="secondary" onClick={reset} className="w-full sm:w-auto">
+              <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.convertMore}
+            </Button>
+            <DoneShareButton fileBlob={output?.blob} fileName={output?.name} isTr={isTr} />
+            <Button
+              variant="primary"
+              disabled={!output}
+              onClick={() => output && triggerDownload(output.blob, output.name)}
+              className="w-full min-h-12 text-[15px] sm:w-auto sm:min-h-11 sm:text-sm"
+            >
+              <Download aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.download}
+            </Button>
+          </div>
         </div>
       )}
     </ToolStage>

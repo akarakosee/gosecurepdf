@@ -10,6 +10,7 @@ import { en } from '../i18n/en';
 import { JobController } from '../app/JobController';
 import { validatePdfFile } from '../app/validators';
 import { ProgressPanel } from './ProgressPanel';
+import { DoneShareButton } from './ResultPanel';
 import { useMinProgressReveal } from './ui/progressTiming';
 import { Download, RefreshCw, Moon } from 'lucide-react';
 
@@ -104,12 +105,19 @@ export function InvertShell({ t = en }: Props) {
             {t.lang === 'tr' ? 'Renkleri ters çevrilmiş PDF hazır.' : 'Your PDF with inverted colors is ready.'}
           </p>
           
-          <div className="flex flex-col sm:flex-row justify-center gap-3">
-            <Button onClick={() => triggerDownload(output.blob, output.name)} className="flex items-center gap-2">
-              <Download className="w-4 h-4" /> {t.lang === 'tr' ? 'Tekrar indir' : 'Download again'}
+          <div className="flex w-full flex-col-reverse gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
+            <Button variant="secondary" onClick={reset} className="w-full sm:w-auto">
+              <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.convertMore}
             </Button>
-            <Button variant="secondary" onClick={reset} className="flex items-center gap-2">
-              <RefreshCw className="w-4 h-4" /> {t.lang === 'tr' ? 'Başka PDF seç' : 'Invert another PDF'}
+            <DoneShareButton fileBlob={output.blob} fileName={output.name} isTr={t.lang === 'tr'} />
+            <Button
+              variant="primary"
+              onClick={() => triggerDownload(output.blob, output.name)}
+              className="w-full min-h-12 text-[15px] sm:w-auto sm:min-h-11 sm:text-sm"
+            >
+              <Download aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.download}
             </Button>
           </div>
         </div>

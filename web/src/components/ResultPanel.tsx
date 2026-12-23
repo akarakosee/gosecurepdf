@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ExportResult } from '../core/types';
 import type { Strings } from '../i18n/en';
 import { fmt } from '../i18n/en';
@@ -6,6 +6,69 @@ import { Button } from './ui/Button';
 import { ProgressPanel } from './ProgressPanel';
 import { useMinProgressReveal } from './ui/progressTiming';
 import { Check, Download, RefreshCw, AlertCircle, Share2, ArrowRight } from 'lucide-react';
+
+interface DoneShareButtonProps {
+  fileBlob?: Blob | null;
+  fileName?: string | null;
+  isTr: boolean;
+  className?: string;
+}
+
+export function DoneShareButton({ fileBlob, fileName, isTr, className = 'w-full sm:w-auto' }: DoneShareButtonProps) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleShare = () => {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+
+    if (fileBlob && fileName && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+      try {
+        const file = new File([fileBlob], fileName, {
+          type: fileBlob.type || 'application/pdf',
+        });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: fileName }).catch(() => {});
+          return;
+        }
+      } catch {
+        // Fall through to link share / clipboard copy
+      }
+    }
+
+    if (typeof navigator.share === 'function') {
+      navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
+      return;
+    }
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(window.location.href)
+        .then(() => {
+          setCopied(true);
+          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+          timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+        })
+        .catch(() => {});
+    }
+  };
+
+  return (
+    <Button variant="secondary" onClick={handleShare} className={className}>
+      {copied ? (
+        <Check aria-hidden="true" className="h-4 w-4 text-success" strokeWidth={1.75} />
+      ) : (
+        <Share2 aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+      )}
+      {copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Paylaş' : 'Share'}
+    </Button>
+  );
+}
 
 interface SkippedRow {
   fileName: string;
@@ -28,41 +91,6 @@ export function ResultPanel({ t, result, skipped = [], crossLink = null, onDownl
   const isTr = t.lang === 'tr';
   const shouldReveal = !isError && !result?.cancelled;
   const reveal = useMinProgressReveal(shouldReveal);
-  const [canShareFile, setCanShareFile] = useState(false);
-
-  useEffect(() => {
-    if (
-      typeof navigator !== 'undefined' &&
-      typeof navigator.canShare === 'function' &&
-      result?.output &&
-      result?.outputName
-    ) {
-      try {
-        const file = new File([result.output], result.outputName, {
-          type: result.output.type || 'application/pdf',
-        });
-        setCanShareFile(navigator.canShare({ files: [file] }));
-      } catch {
-        setCanShareFile(false);
-      }
-    } else {
-      setCanShareFile(false);
-    }
-  }, [result?.output, result?.outputName]);
-
-  const handleShare = () => {
-    if (!result?.output || !result?.outputName || typeof navigator === 'undefined' || !navigator.share) {
-      return;
-    }
-    try {
-      const file = new File([result.output], result.outputName, {
-        type: result.output.type || 'application/pdf',
-      });
-      navigator.share({ files: [file], title: result.outputName }).catch(() => {});
-    } catch {
-      // Ignore unsupported file sharing errors
-    }
-  };
 
   if (shouldReveal && reveal.pending) {
     return (
@@ -150,12 +178,12 @@ export function ResultPanel({ t, result, skipped = [], crossLink = null, onDownl
                 <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
                 {t.convertMore}
               </Button>
-              {canShareFile && (
-                <Button variant="secondary" onClick={handleShare} className="w-full sm:w-auto">
-                  <Share2 aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-                  {isTr ? 'Paylaş' : 'Share'}
-                </Button>
-              )}
+              <DoneShareButton
+                fileBlob={result?.output}
+                fileName={result?.outputName}
+                isTr={isTr}
+                className="w-full sm:w-auto"
+              />
               <Button variant="primary" onClick={onDownload} className="w-full min-h-12 text-[15px] sm:w-auto sm:min-h-11 sm:text-sm">
                 <Download aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
                 {fileCount > 0 ? fmt(t.downloadAllCount, { n: fileCount }) : isZip ? t.downloadZip : t.download}

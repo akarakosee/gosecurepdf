@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { DropZone } from './DropZone';
 import { PrivacyLine } from './PrivacyLine';
 import { ProgressPanel } from './ProgressPanel';
+import { DoneShareButton } from './ResultPanel';
 import { Button } from './ui/Button';
 import { type ToastData } from './Toast';
 import { ToolStage } from './ToolStage';
@@ -208,14 +209,20 @@ export function EditMetadataShell({ t = en }: Props) {
             {isTr ? 'Meta veriler güncellendi.' : 'Metadata updated.'}
           </p>
 
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button onClick={() => output && triggerDownload(output.blob, output.name)}>
-              <Download aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-              {isTr ? 'Tekrar indir' : 'Download again'}
-            </Button>
-            <Button variant="secondary" onClick={reset}>
+          <div className="flex w-full flex-col-reverse gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
+            <Button variant="secondary" onClick={reset} className="w-full sm:w-auto">
               <RefreshCw aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-              {isTr ? 'Başka dosya düzenle' : 'Edit another'}
+              {t.convertMore}
+            </Button>
+            <DoneShareButton fileBlob={output?.blob} fileName={output?.name} isTr={isTr} />
+            <Button
+              variant="primary"
+              disabled={!output}
+              onClick={() => output && triggerDownload(output.blob, output.name)}
+              className="w-full min-h-12 text-[15px] sm:w-auto sm:min-h-11 sm:text-sm"
+            >
+              <Download aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              {t.download}
             </Button>
           </div>
         </div>
