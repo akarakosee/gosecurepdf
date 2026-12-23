@@ -343,13 +343,13 @@ export function MixPdfShell({ t = en }: Props) {
       {/* Options Phase (Active whenever at least 1 document is present) */}
       {phase !== 'processing' && phase !== 'done' && (doc1 || doc2) && (
         <>
-          <div className="phase-enter flex flex-1 min-h-0 flex-col gap-3 overflow-y-auto pr-0.5">
+          <div className="phase-enter flex flex-1 min-h-0 flex-col gap-3 overflow-x-hidden overflow-y-auto">
             {/* Dual Document Cards with Center Swap */}
-            <div className="shrink-0 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div className="shrink-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-2">
               {/* Slot 1: Document 1 OR Empty Slot 1 */}
               {doc1 ? (
-                <div className="relative group flex items-center justify-between gap-2 rounded-sm border border-hairline bg-canvas/40 p-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="relative group flex h-full min-w-0 items-center justify-between gap-2 rounded-sm border border-hairline bg-canvas/40 p-2">
+                  <div className="flex flex-1 items-center gap-2.5 min-w-0">
                     <div className="relative aspect-[1/1.3] w-9 shrink-0 rounded-sm border border-hairline bg-surface overflow-hidden flex items-center justify-center">
                       {doc1.thumbnailUrl ? (
                         <img src={doc1.thumbnailUrl} alt={isTr ? 'Belge 1' : 'Doc 1'} className="h-full w-full object-contain" />
@@ -357,7 +357,7 @@ export function MixPdfShell({ t = en }: Props) {
                         <FileText className="h-4 w-4 text-ink-muted" />
                       )}
                     </div>
-                    <div className="flex flex-col overflow-hidden min-w-0">
+                    <div className="flex flex-1 flex-col overflow-hidden min-w-0">
                       <span className="self-start text-[11px] font-medium px-1.5 py-0.5 rounded-xs bg-buff text-ink">
                         1. {isTr ? 'Belge (Ön / Tek)' : 'Doc (Odd / Front)'}
                       </span>
@@ -382,7 +382,7 @@ export function MixPdfShell({ t = en }: Props) {
                   </button>
                 </div>
               ) : (
-                <div>
+                <div className="min-w-0">
                   <input
                     ref={fileInputRef1}
                     type="file"
@@ -403,7 +403,7 @@ export function MixPdfShell({ t = en }: Props) {
                       setIsDraggingSlot1(false);
                       if (e.dataTransfer.files) handleSlot1Add(e.dataTransfer.files);
                     }}
-                    className={`btn-motion flex w-full items-center justify-center gap-2 rounded-sm border-2 border-dashed p-2.5 cursor-pointer transition-colors min-h-[60px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal ${
+                    className={`btn-motion flex h-full w-full items-center justify-center gap-2 rounded-sm border-2 border-dashed p-2.5 cursor-pointer transition-colors min-h-[60px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal ${
                       isDraggingSlot1
                         ? 'border-seal bg-buff/60'
                         : 'border-hairline hover:border-seal hover:bg-buff/30'
@@ -423,7 +423,7 @@ export function MixPdfShell({ t = en }: Props) {
               )}
 
               {/* Center Swap Button */}
-              <div className="flex justify-center">
+              <div className="flex items-center justify-center">
                 <button
                   type="button"
                   disabled={!bothDocsReady}
@@ -437,8 +437,8 @@ export function MixPdfShell({ t = en }: Props) {
 
               {/* Slot 2: Document 2 OR Empty Slot 2 */}
               {doc2 ? (
-                <div className="relative group flex items-center justify-between gap-2 rounded-sm border border-hairline bg-canvas/40 p-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className="relative group flex h-full min-w-0 items-center justify-between gap-2 rounded-sm border border-hairline bg-canvas/40 p-2">
+                  <div className="flex flex-1 items-center gap-2.5 min-w-0">
                     <div className="relative aspect-[1/1.3] w-9 shrink-0 rounded-sm border border-hairline bg-surface overflow-hidden flex items-center justify-center">
                       {doc2.thumbnailUrl ? (
                         <img src={doc2.thumbnailUrl} alt={isTr ? 'Belge 2' : 'Doc 2'} className="h-full w-full object-contain" />
@@ -446,7 +446,7 @@ export function MixPdfShell({ t = en }: Props) {
                         <FileText className="h-4 w-4 text-ink-muted" />
                       )}
                     </div>
-                    <div className="flex flex-col overflow-hidden min-w-0">
+                    <div className="flex flex-1 flex-col overflow-hidden min-w-0">
                       <span className="self-start text-[11px] font-medium px-1.5 py-0.5 rounded-xs bg-seal/10 text-seal">
                         2. {isTr ? 'Belge (Arka / Çift)' : 'Doc (Even / Back)'}
                       </span>
@@ -471,7 +471,7 @@ export function MixPdfShell({ t = en }: Props) {
                   </button>
                 </div>
               ) : (
-                <div>
+                <div className="min-w-0">
                   <input
                     ref={fileInputRef2}
                     type="file"
@@ -492,7 +492,7 @@ export function MixPdfShell({ t = en }: Props) {
                       setIsDraggingSlot2(false);
                       if (e.dataTransfer.files) handleSlot2Add(e.dataTransfer.files);
                     }}
-                    className={`btn-motion flex w-full items-center justify-center gap-2 rounded-sm border-2 border-dashed p-2.5 cursor-pointer transition-colors min-h-[60px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal ${
+                    className={`btn-motion flex h-full w-full items-center justify-center gap-2 rounded-sm border-2 border-dashed p-2.5 cursor-pointer transition-colors min-h-[60px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seal ${
                       isDraggingSlot2
                         ? 'border-seal bg-buff/60'
                         : 'border-hairline hover:border-seal hover:bg-buff/30'
@@ -513,7 +513,7 @@ export function MixPdfShell({ t = en }: Props) {
             </div>
 
             {/* Mixing Settings & Pattern Controls */}
-            <div className="flex flex-col gap-3 rounded-sm border border-hairline bg-canvas/40 p-3">
+            <div className="flex w-full min-w-0 flex-col gap-3 rounded-sm border border-hairline bg-canvas/40 p-3">
               <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-seal" />
                 <span>{isTr ? 'Harmanlama kuralları' : 'Interleave rules & settings'}</span>
