@@ -1,7 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  canBrowserShareFiles,
+  extractShareableFilesFromZip,
+  getShareNoticeMessage,
+  isZipFile,
+  MAX_ZIP_UNPACK_BYTES,
+  performOutputShare,
+  toShareFile,
+  type ShareableBlob,
+} from '../app/share';
 import type { ExportResult } from '../core/types';
 import type { Strings } from '../i18n/en';
 import { fmt } from '../i18n/en';
+import { Toast } from './Toast';
 import { Button } from './ui/Button';
 import { ProgressPanel } from './ProgressPanel';
 import { useMinProgressReveal } from './ui/progressTiming';
@@ -10,13 +21,85 @@ import { Check, Download, RefreshCw, AlertCircle, Share2, ArrowRight } from 'luc
 interface DoneShareButtonProps {
   fileBlob?: Blob | null;
   fileName?: string | null;
+  files?: ShareableBlob[] | null;
   isTr: boolean;
   className?: string;
+  onNotice?: (message: string | null) => void;
 }
 
-export function DoneShareButton({ fileBlob, fileName, isTr, className = 'w-full sm:w-auto' }: DoneShareButtonProps) {
+export function DoneShareButton({
+  fileBlob,
+  fileName,
+  files,
+  isTr,
+  className = 'w-full sm:w-auto',
+  onNotice,
+}: DoneShareButtonProps) {
   const [copied, setCopied] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  const extractedFilesRef = useRef<File[] | null>(null);
+  const extractPromiseRef = useRef<Promise<File[]> | null>(null);
+  const zipShareRejectedRef = useRef(false);
+  const onNoticeRef = useRef(onNotice);
+  onNoticeRef.current = onNotice;
+
+  const reportNotice = useCallback((msg: string | null) => {
+    if (onNoticeRef.current) {
+      onNoticeRef.current(msg);
+    } else {
+      setToastMsg(msg);
+    }
+  }, []);
+
+  const ensureExtractedZipFiles = useCallback(async (): Promise<File[]> => {
+    if (!fileBlob) return [];
+    if (extractedFilesRef.current) return extractedFilesRef.current;
+    if (!extractPromiseRef.current) {
+      extractPromiseRef.current = extractShareableFilesFromZip(fileBlob)
+        .then((extracted) => {
+          extractedFilesRef.current = extracted;
+          return extracted;
+        })
+        .catch(() => {
+          extractPromiseRef.current = null;
+          return [];
+        });
+    }
+    return extractPromiseRef.current;
+  }, [fileBlob]);
+
+  useEffect(() => {
+    extractedFilesRef.current = null;
+    extractPromiseRef.current = null;
+    zipShareRejectedRef.current = false;
+    reportNotice(null);
+
+    if (
+      typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function' ||
+      typeof navigator.canShare !== 'function' ||
+      !fileBlob ||
+      !fileName ||
+      !isZipFile(fileName, fileBlob.type) ||
+      fileBlob.size > MAX_ZIP_UNPACK_BYTES
+    ) {
+      return;
+    }
+
+    const zipFile = toShareFile(fileBlob, fileName);
+    if (canBrowserShareFiles(navigator, [zipFile])) {
+      return;
+    }
+
+    let cancelled = false;
+    ensureExtractedZipFiles().then((extracted) => {
+      if (!cancelled) extractedFilesRef.current = extracted;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fileBlob, fileName, ensureExtractedZipFiles, reportNotice]);
 
   useEffect(() => {
     return () => {
@@ -26,47 +109,45 @@ export function DoneShareButton({ fileBlob, fileName, isTr, className = 'w-full 
 
   const handleShare = () => {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
+    reportNotice(null);
 
-    if (fileBlob && fileName && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-      try {
-        const file = new File([fileBlob], fileName, {
-          type: fileBlob.type || 'application/pdf',
-        });
-        if (navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: fileName }).catch(() => {});
-          return;
-        }
-      } catch {
-        // Fall through to link share / clipboard copy
+    void performOutputShare({
+      nav: navigator,
+      fileBlob,
+      fileName,
+      files,
+      preparedZipFiles: extractedFilesRef.current,
+      preferExtractedZip: zipShareRejectedRef.current,
+      ensureExtractedZipFiles: fileBlob && isZipFile(fileName, fileBlob.type) ? ensureExtractedZipFiles : undefined,
+      pageTitle: document.title,
+      pageUrl: window.location.href,
+    }).then((outcome) => {
+      if (outcome.status === 'retry-extracted') {
+        zipShareRejectedRef.current = true;
       }
-    }
-
-    if (typeof navigator.share === 'function') {
-      navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
-      return;
-    }
-
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(window.location.href)
-        .then(() => {
-          setCopied(true);
-          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-          timerRef.current = window.setTimeout(() => setCopied(false), 2000);
-        })
-        .catch(() => {});
-    }
+      if (outcome.status === 'copied') {
+        setCopied(true);
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+        return;
+      }
+      const msg = getShareNoticeMessage(outcome, isTr);
+      if (msg) reportNotice(msg);
+    });
   };
 
   return (
-    <Button variant="secondary" onClick={handleShare} className={className}>
-      {copied ? (
-        <Check aria-hidden="true" className="h-4 w-4 text-success" strokeWidth={1.75} />
-      ) : (
-        <Share2 aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-      )}
-      {copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Paylaş' : 'Share'}
-    </Button>
+    <>
+      <Button variant="secondary" onClick={handleShare} className={className}>
+        {copied ? (
+          <Check aria-hidden="true" className="h-4 w-4 text-success" strokeWidth={1.75} />
+        ) : (
+          <Share2 aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+        )}
+        {copied ? (isTr ? 'Kopyalandı' : 'Copied') : isTr ? 'Paylaş' : 'Share'}
+      </Button>
+      {!onNotice && toastMsg && <Toast message={toastMsg} kind="info" onClose={() => setToastMsg(null)} />}
+    </>
   );
 }
 
@@ -89,6 +170,7 @@ interface Props {
 export function ResultPanel({ t, result, skipped = [], crossLink = null, onDownload, onConvertMore, errorMsg, customHeadline }: Props) {
   const isError = !!errorMsg || (result && result.succeeded === 0);
   const isTr = t.lang === 'tr';
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
   const shouldReveal = !isError && !result?.cancelled;
   const reveal = useMinProgressReveal(shouldReveal);
 
@@ -181,7 +263,9 @@ export function ResultPanel({ t, result, skipped = [], crossLink = null, onDownl
               <DoneShareButton
                 fileBlob={result?.output}
                 fileName={result?.outputName}
+                files={result?.pages}
                 isTr={isTr}
+                onNotice={setShareNotice}
                 className="w-full sm:w-auto"
               />
               <Button variant="primary" onClick={onDownload} className="w-full min-h-12 text-[15px] sm:w-auto sm:min-h-11 sm:text-sm">
@@ -189,6 +273,11 @@ export function ResultPanel({ t, result, skipped = [], crossLink = null, onDownl
                 {fileCount > 0 ? fmt(t.downloadAllCount, { n: fileCount }) : isZip ? t.downloadZip : t.download}
               </Button>
             </div>
+            {shareNotice && (
+              <p role="status" aria-live="polite" className="max-w-md text-xs text-ink-muted">
+                {shareNotice}
+              </p>
+            )}
             {crossLink && (
               <a
                 href={crossLink.href}
