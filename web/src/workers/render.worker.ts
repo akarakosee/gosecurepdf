@@ -13,12 +13,14 @@ import type {
   PageError,
   PerFileExportOptions,
   RasterAction,
+  SplitBySizeSummary,
   UiToWorkerMessage,
   WorkerToUiMessage,
 } from '../core/types';
 import { DEFAULT_JPG_QUALITY, PREVIEW_DPI } from '../core/config';
 import { MuPdfEngine } from '../engine/MuPdfEngine';
 import { EncryptedError } from '../engine/PdfEngine';
+import { splitPdfBySize } from '../engine/splitBySize';
 import { ZipStream } from './zipStream';
 import { mergedFileName, pageFileName, sanitizeBaseName, zipFileName } from '../app/naming';
 import { parsePageRange } from '../app/pageRange';
@@ -1662,72 +1664,30 @@ async function splitBySizeRun(file: ArrayBuffer, meta: FileMeta, maxSizeMB: numb
   const started = Date.now();
   let output: Blob | undefined;
   let outputName: string | undefined;
-  const maxSize = Math.max(0.1 * 1024 * 1024, maxSizeMB * 1024 * 1024);
-  
-  try {
-    const pdfLib = await import('pdf-lib');
-    const srcDoc = await pdfLib.PDFDocument.load(file, { ignoreEncryption: true });
-    const pageCount = srcDoc.getPageCount();
-    
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-    let partNum = 1;
-    let totalParts = 0;
+  let summary: SplitBySizeSummary | undefined;
 
-    let currentDoc = await pdfLib.PDFDocument.create();
-    let currentDocPages: number[] = [];
-    let currentDocBytes: Uint8Array | null = null;
-    
-    for (let pageIdx = 0; pageIdx < pageCount; pageIdx++) {
-      if (cancelled) break;
-      
-      // Copy page into currentDoc
-      const [copiedPage] = await currentDoc.copyPages(srcDoc, [pageIdx]);
-      currentDoc.addPage(copiedPage);
-      currentDocPages.push(pageIdx);
-      
-      const savedBytes = await currentDoc.save();
-      
-      // If adding this page exceeds maxSize AND we already had pages in currentDoc
-      if (savedBytes.byteLength > maxSize && currentDocPages.length > 1) {
-        // Finalize previous pages into part
-        const finalizedDoc = await pdfLib.PDFDocument.create();
-        const prevPagesIndices = currentDocPages.slice(0, -1);
-        const prevPages = await finalizedDoc.copyPages(srcDoc, prevPagesIndices);
-        prevPages.forEach(p => finalizedDoc.addPage(p));
-        const finalBytes = await finalizedDoc.save();
-        
-        zip.file(`${sanitizeBaseName(meta.name)}_part${partNum}.pdf`, finalBytes);
-        partNum++;
-        totalParts++;
-        
-        // Start new doc with current page
-        currentDoc = await pdfLib.PDFDocument.create();
-        const [singlePage] = await currentDoc.copyPages(srcDoc, [pageIdx]);
-        currentDoc.addPage(singlePage);
-        currentDocPages = [pageIdx];
-        currentDocBytes = await currentDoc.save();
-      } else {
-        currentDocBytes = savedBytes;
+  try {
+    const splitResult = await splitPdfBySize(file, meta.name, maxSizeMB, {
+      onProgress: (processedPages, totalPages) => {
+        post({
+          type: 'split-by-size-progress',
+          processedPages,
+          totalPages,
+        });
+      },
+      isCancelled: () => cancelled,
+    });
+
+    if (!splitResult.cancelled && splitResult.parts.length > 0) {
+      const JSZip = (await import('jszip')).default;
+      const zip = new JSZip();
+      for (const part of splitResult.parts) {
+        zip.file(part.name, part.bytes);
       }
-      
-      post({
-        type: 'split-by-size-progress',
-        processedPages: pageIdx + 1,
-        totalPages: pageCount,
-      });
-      await new Promise(r => setTimeout(r, 0));
-    }
-    
-    if (!cancelled && currentDocPages.length > 0 && currentDocBytes) {
-      zip.file(`${sanitizeBaseName(meta.name)}_part${partNum}.pdf`, currentDocBytes);
-      totalParts++;
-    }
-    
-    if (!cancelled && totalParts > 0) {
       const zipBytes = await zip.generateAsync({ type: 'uint8array' });
       output = new Blob([toArrayBuffer(zipBytes)], { type: 'application/zip' });
       outputName = `${sanitizeBaseName(meta.name)}-split-by-size.zip`;
+      summary = splitResult.summary;
     }
   } catch (e) {
     console.error('[worker] splitBySizeRun failed:', e);
@@ -1736,12 +1696,13 @@ async function splitBySizeRun(file: ArrayBuffer, meta: FileMeta, maxSizeMB: numb
       fileId: meta.fileId,
       message: 'corrupt',
     });
+    return;
   }
-  
+
   post({
     type: 'split-by-size-done',
     result: {
-      totalPages: 0,
+      totalPages: summary?.partCount ?? 0,
       succeeded: output ? 1 : 0,
       failed: [],
       durationMs: Date.now() - started,
@@ -1749,6 +1710,7 @@ async function splitBySizeRun(file: ArrayBuffer, meta: FileMeta, maxSizeMB: numb
       output,
       outputName,
     },
+    summary,
   });
 }
 

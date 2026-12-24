@@ -106,6 +106,22 @@ export interface CompressResult {
   outputName?: string;
 }
 
+export interface SplitBySizePartMeta {
+  name: string;
+  sizeBytes: number;
+  pageCount: number;
+  compressed: boolean;
+  exceedsLimit: boolean;
+}
+
+export interface SplitBySizeSummary {
+  partCount: number;
+  compressedPages: number;
+  oversizedParts: SplitBySizePartMeta[];
+  maxPartBytes: number;
+  maxSizeBytes: number;
+}
+
 // ── Worker message protocol (§3.3) ──────────────────────────────────────────
 
 export interface FileMeta {
@@ -247,7 +263,7 @@ export type WorkerToUiMessage =
   | { type: 'pdf-to-svg-progress'; processedPages: number; totalPages: number }
   | { type: 'pdf-to-svg-done'; result: ExportResult }
   | { type: 'split-by-size-progress'; processedPages: number; totalPages: number }
-  | { type: 'split-by-size-done'; result: ExportResult }
+  | { type: 'split-by-size-done'; result: ExportResult; summary?: SplitBySizeSummary }
   | { type: 'extract-by-keyword-progress'; phase: 'extracting' | 'splitting'; processed: number; total: number }
   | { type: 'extract-by-keyword-done'; result: ExportResult; pagesKept: number }
   | { type: 'mix-pdf-progress'; processedPages: number; totalPages: number }

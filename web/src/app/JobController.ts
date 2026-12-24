@@ -14,6 +14,7 @@ import type {
   ExportResult,
   ExtractImagesResult,
   CompressResult,
+  SplitBySizeSummary,
   FileMeta,
   MergeResult,
   OrganizeResult,
@@ -57,7 +58,7 @@ export interface JobEvents {
   onMixPdfProgress?: (processedPages: number, totalPages: number) => void;
   onMixPdfDone?: (result: ExportResult) => void;
   onExtractByKeywordDone?: (result: ExportResult, pagesKept: number) => void;
-  onSplitBySizeDone?: (result: ExportResult) => void;
+  onSplitBySizeDone?: (result: ExportResult, summary?: SplitBySizeSummary) => void;
   onPdfToSvgDone?: (result: ExportResult) => void;
   onAddMarginsDone?: (result: ExportResult) => void;
   onSplitHalfDone?: (result: ExportResult) => void;
@@ -819,7 +820,7 @@ export class JobController {
         break;
       case 'split-by-size-done':
         this.running = false;
-        this.events.onSplitBySizeDone?.(msg.result);
+        this.events.onSplitBySizeDone?.(msg.result, msg.summary);
         break;
       case 'pdf-to-svg-progress':
         this.events.onPdfToSvgProgress?.(msg.processedPages, msg.totalPages);

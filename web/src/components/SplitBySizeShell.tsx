@@ -3,7 +3,8 @@ import { PDFDocument } from 'pdf-lib';
 import { JobController } from '../app/JobController';
 import { triggerDownload } from '../app/download';
 import { validatePdfFile } from '../app/validators';
-import type { ExportResult } from '../core/types';
+import type { ExportResult, SplitBySizeSummary } from '../core/types';
+import { BYTES_PER_MB } from '../engine/splitBySize';
 import type { Strings } from '../i18n/en';
 import { en } from '../i18n/en';
 import { DropZone } from './DropZone';
@@ -17,6 +18,11 @@ import { Button } from './ui/Button';
 
 type Phase = 'upload' | 'options' | 'processing' | 'done';
 
+function formatDecimalSize(bytes: number): string {
+  if (bytes >= BYTES_PER_MB) return `${(bytes / BYTES_PER_MB).toFixed(2)} MB`;
+  return `${(bytes / 1000).toFixed(1)} KB`;
+}
+
 interface Props {
   t?: Strings;
   desktopAppUrl?: string;
@@ -29,6 +35,7 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
   const [cancelling, setCancelling] = useState(false);
   const [progress, setProgress] = useState<{ message: string; percentage?: number } | null>(null);
   const [result, setResult] = useState<ExportResult | null>(null);
+  const [splitSummary, setSplitSummary] = useState<SplitBySizeSummary | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -58,8 +65,9 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
           percentage: pct,
         });
       },
-      onSplitBySizeDone: (res) => {
+      onSplitBySizeDone: (res, summary) => {
         setResult(res);
+        setSplitSummary(summary ?? null);
         setCancelling(false);
         setPhase('done');
       },
@@ -106,6 +114,7 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
     if (thumbUrl) URL.revokeObjectURL(thumbUrl);
     setThumbUrl(null);
     setResult(null);
+    setSplitSummary(null);
     setProgress(null);
     setErrorMsg(null);
     setFile(null);
@@ -166,6 +175,7 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
 
   const processFile = useCallback(() => {
     if (!file) return;
+    setSplitSummary(null);
     setPhase('processing');
     setProgress({
       message: isTr ? 'Sayfalar taranıyor ve parçalara bölünüyor...' : 'Starting split process...',
@@ -176,12 +186,8 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
 
   const preload = useCallback(() => controller.current?.preload(), []);
 
-  const formattedFileSize = file
-    ? file.size >= 1024 * 1024
-      ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
-      : `${(file.size / 1024).toFixed(1)} KB`
-    : '0 KB';
-  const fileSizeMBNum = file ? file.size / (1024 * 1024) : 0;
+  const formattedFileSize = file ? formatDecimalSize(file.size) : '0 KB';
+  const fileSizeMBNum = file ? file.size / BYTES_PER_MB : 0;
   const estParts = file ? Math.max(1, Math.ceil(fileSizeMBNum / maxSizeMB)) : 1;
 
   if (!wasmOk) {
@@ -258,8 +264,8 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
                 </h3>
                 <p className="text-xs text-ink-muted">
                   {isTr
-                    ? `Dosya, her biri en fazla ${maxSizeMB} MB olacak parçalara bölünerek ZIP olarak paketlenecektir.`
-                    : `Document will be divided into files under ${maxSizeMB} MB and packaged into a ZIP.`}
+                    ? `Her parça en fazla ${maxSizeMB} MB olacak şekilde ZIP olarak hazırlanır. Tek başına büyük sayfalar otomatik küçültülür.`
+                    : `Splits into a ZIP with parts up to ${maxSizeMB} MB. Oversized single pages are automatically compressed.`}
                 </p>
               </div>
             </div>
@@ -345,13 +351,28 @@ export function SplitBySizeShell({ t = en, desktopAppUrl }: Props) {
           t={t}
           result={result}
           customHeadline={
-            result?.output
-              ? isTr
-                ? `Belgeniz ${maxSizeMB} MB sınırını aşmayacak şekilde başarıyla parçalandı!`
-                : `Document successfully split into parts under ${maxSizeMB} MB!`
+            result?.output && splitSummary
+              ? splitSummary.oversizedParts.length > 0
+                ? isTr
+                  ? `${splitSummary.partCount} parça oluşturuldu. ${splitSummary.oversizedParts.length} parça küçültüldükten sonra da ${maxSizeMB} MB sınırını aşıyor (en büyük: ${formatDecimalSize(splitSummary.maxPartBytes)}).`
+                  : `Created ${splitSummary.partCount} parts. ${splitSummary.oversizedParts.length} ${splitSummary.oversizedParts.length === 1 ? 'part still exceeds' : 'parts still exceed'} ${maxSizeMB} MB after compression (largest: ${formatDecimalSize(splitSummary.maxPartBytes)}).`
+                : splitSummary.compressedPages > 0
+                  ? isTr
+                    ? `${splitSummary.partCount} parça oluşturuldu; hepsi ${maxSizeMB} MB sınırının altında. Büyük ${splitSummary.compressedPages} sayfa otomatik küçültüldü.`
+                    : `Created ${splitSummary.partCount} parts, all under ${maxSizeMB} MB. ${splitSummary.compressedPages} oversized ${splitSummary.compressedPages === 1 ? 'page was' : 'pages were'} automatically compressed.`
+                  : isTr
+                    ? `${splitSummary.partCount} parça oluşturuldu; hepsi ${maxSizeMB} MB sınırının altında.`
+                    : `Created ${splitSummary.partCount} parts, all under ${maxSizeMB} MB.`
               : null
           }
-          skipped={[]}
+          skipped={
+            splitSummary?.oversizedParts.map((part) => ({
+              fileName: part.name,
+              detail: isTr
+                ? `${formatDecimalSize(part.sizeBytes)} (${maxSizeMB} MB üstü)`
+                : `${formatDecimalSize(part.sizeBytes)} (over ${maxSizeMB} MB)`,
+            })) ?? []
+          }
           crossLink={null}
           onDownload={() => {
             if (result?.output) triggerDownload(result.output, result.outputName || 'split-parts.zip');
