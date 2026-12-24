@@ -220,7 +220,7 @@ export function SignShell({ t = en }: Props) {
   };
 
   // CSS background crop trick: shows the horizontal band of the page at the
-  // amber box's vertical position, as a tracing reference. Scale is uniform
+  // seal box's vertical position, as a tracing reference. Scale is uniform
   // (driven by heightFrac only, same factor on both axes) so the crop never
   // stretches/distorts — unlike cropping independently to widthFrac x heightFrac.
   const guideBackgroundStyle: React.CSSProperties | undefined = previewUrl
